@@ -1,4 +1,3 @@
-English | [中文](guide_zh.md)  
 ### What is the Non-GKI Automated Compilation Project?
 Due to the severe fragmentation of Non-GKI kernels—not only are they not interchangeable, but their compilation environments are also inconsistent (varying system versions, GCC versions, Clang versions, etc.)—this project was created to provide an automated compilation solution for Non-GKI kernels.
 
