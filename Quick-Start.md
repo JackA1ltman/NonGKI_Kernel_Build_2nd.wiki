@@ -1,5 +1,3 @@
-### Quick Start
-
 We are now officially beginning our automated compilation journey.
 
 This section is a highly simplified quick guide. If you need more detailed information, please check the corresponding tutorials in the directory.
