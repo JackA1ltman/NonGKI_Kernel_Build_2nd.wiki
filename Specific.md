@@ -17,7 +17,6 @@
 Our project is divided into three branches:
 
   * **mainline**: This is our primary maintenance branch, where we regularly update kernels. For your own use, you should copy and run `build-sample.yml` here.
-  * **extra**: These are additional, adapted kernels that can usually only be guaranteed to compile successfully once and may no longer be maintained for various reasons.
   * **sample**: This branch contains the examples, including the `build-sample.yml` you will need.
 
 Now that you understand the branches, here is a detailed explanation of the directory structure:
