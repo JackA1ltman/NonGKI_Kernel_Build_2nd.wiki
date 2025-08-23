@@ -150,10 +150,6 @@ Here are other variables:
 
   * **`REKERNEL_ENABLE`**: If you believe your device can run [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)](https://github.com/Sakion-Team/Re-Kernel) and you need it, you can enable this option (`true` or `false`).
 
-  * **`REKERNEL_FOLDER_FIXED`**: The sub-directory in your project for secondary Re:Kernel patches. Leave it blank if there isn't one.
-
-  * **`REKERNEL_LATEST_FIXED`**: The name of your patch, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
-
   * **`HOOK_METHOD`**: We provide two ways to manually patch KernelSU:
 
       * **`normal`**: The most common patching method. It generally works without issues and is suitable for devices with a kernel version ≥ 3.18 (ARM64).
