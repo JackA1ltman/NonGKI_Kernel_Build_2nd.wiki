@@ -59,6 +59,7 @@ Here's a breakdown of the directories:
           * **`patch-susfs`**: Enables SuSFS on the kernel.
           * **`patch-rekernel`**: Enables Re:Kernel on the kernel.
           * **`build-process`**: Executes the core compilation steps.
+          * **`pack-process`**: Package into a flashable image or anykernel3.
           * **`upload-files`**: Uploads the final compilation results.
       * **`build-release.yml`**: Controls the compilation and release.
       * **`build-kernel.yml`**: Compiles a list of pending YAML files, working with the former.
