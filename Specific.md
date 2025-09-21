@@ -160,6 +160,7 @@ Here are other variables:
       * **`normal`**: The most common patching method. It generally works without issues and is suitable for devices with a kernel version ≥ 3.18 (ARM64).
       * **`syscall`**: The latest minimalist patching method. It seems to improve stealth but might have ISO compilation standard issues with older Clang versions. It now supports all kernels with a minimum version of 3.4. For kernels with a **version ≤ 4.9**, it will automatically execute patches for `kernel_write` and `kernel_read`, but secondary patching may be required. For newer kernels, this is not an issue.
         * We don't recommend using **syscall** for kernels from **4.4-3.18**. This is because they might severely lack certain functions, which would prevent `kernel_write` and `kernel_read` from being patched as planned. Therefore, for **syscall**, I suggest using it for kernels from **5.4-4.9** and **3.4-3.10**.
+      * **`tracepoint`**: It is created by ShirkNeko, the author of SukiSU-Ultra, based on Syscall Hook version 1.4. It further minimizes the patch size and is currently confirmed to support kernel versions between 3.18 and 5.4. However, please note that it currently `only supports SukiSU-Ultra`. (`Warning!` Enabling this patch may introduce additional patching scenarios!)
 
   * **`HOOK_OLDER`**: If you need the `syscall` patch but your device or KernelSU doesn't support the latest version, you can enable this option for the 1.4 version of `syscall`.
 

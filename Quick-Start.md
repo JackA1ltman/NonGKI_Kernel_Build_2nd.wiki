@@ -58,7 +58,7 @@ For users who have forked the project for personal compilation, you don't need t
     * **`SUSFS_LATEST_FIXED`**: If you need to patch the latest version, fill this in with the same format as above. You are allowed to fill in both, neither, or just one.
 * **`PYTHON_VERSION`**: You can set it to `2` or `3` if needed, but `2` currently only supports Ubuntu 20.04-22.04.
 * **`HOOK_METHOD`**: Depends on whether you use `normal` (the manual patching officially provided by KernelSU) or `syscall`.
-    * **`tracepoint`** will be supported in the future. Stay tuned.
+    * **`tracepoint`** It is created by ShirkNeko, the author of SukiSU-Ultra, based on Syscall Hook version 1.4. It further minimizes the patch size and is currently confirmed to support kernel versions between 3.18 and 5.4. However, please note that it currently `only supports SukiSU-Ultra`. (`Warning!` Enabling this patch may introduce additional patching scenarios!)
     * **`HOOK_OLDER`**: If you need the 1.4 version of syscall, you can enable this option.
 * **`BUILD_OTHER_CONFIG`**: If your kernel separates defconfig and `.config`, meaning you need to merge the defconfig, enable this option.
     * **`MERGE_CONFIG_FILES`**: The format is `vendor/debugfs.config,vendor/lahaina_QGKI.config`. If the files are not in a second-level or other sub-directory, you can simply fill in the `.config` file directly, but be sure to include the `.config` suffix.
