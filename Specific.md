@@ -109,7 +109,7 @@ Here are the device and kernel variables:
 
   * **`KERNELSU_BRANCH`**: Provide the branch of KernelSU.
 
-  * **`KERNELSU_NAME`**: Some KernelSU branches have different names, so you need to fill in the correct name. The default is `KernelSU`.
+  * **`KERNELSU_NAME`**: ~~Some KernelSU branches have different names, so you need to fill in the correct name. The default is `KernelSU`.~~
   
   * **`KERNELSU_AUTO_GET`**: If `true`, it will automatically select the KernelSU that meets the requirements from the three optional forks.
   
@@ -166,7 +166,7 @@ Here are other variables:
 
   * **`KPM_ENABLE`**: Enables compilation support for KPM in SukiSU-Ultra. This is an experimental feature, so use it with caution.
 
-  * **`KPM_FIX`**: The current KPM feature might have a [["stack frame" overflow vulnerability](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141)](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141) that causes compilation to fail. If you encounter this issue, enable this option.
+  * **`KPM_FIX`**: ~~The current KPM feature might have a [["stack frame" overflow vulnerability](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141)](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141) that causes compilation to fail. If you encounter this issue, enable this option.~~
 
   * **`KPM_PATCH_SOURCE`**: You typically don't need to provide a binary download link for the patch yourself unless you have a specific need.
 
