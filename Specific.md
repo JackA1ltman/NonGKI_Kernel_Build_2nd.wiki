@@ -170,6 +170,10 @@ Here are other variables:
 
   * **`KPM_PATCH_SOURCE`**: You typically don't need to provide a binary download link for the patch yourself unless you have a specific need.
 
+  * **`BASEBAND_GUARD_ENABLE`**: Baseband Guard is used to prevent the risk of important partitions (such as the baseband) being formatted. Enabling this option will automatically inject it into the kernel during compilation.
+  
+  * **`BASEBAND_GUARD_BOOT`**: After enabling this option, your kernel cannot be modified once the system has started, including but not limited to flashing via KernelFlasher or AnyKernel3. You will only be able to flash the kernel through fastboot or recovery.
+  
   * **`GENERATE_DTB`**: If your kernel needs a DTB file (not `.dtb`, `.dts`, or `.dtsi`) after compilation, you can enable this option to automatically perform the DTB generation step.
 
   * **`GENERATE_CHIP`**: Sets the corresponding device CPU and provides it to the DTB and KPM functions for identification. `qcom` and `mediatek` are typically supported, but we are unsure about other CPUs.
