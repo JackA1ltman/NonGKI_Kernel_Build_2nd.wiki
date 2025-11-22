@@ -25,7 +25,6 @@ After forking the project, you should first familiarize yourself with the struct
 Here's what each directory contains:
 * **`Patches`**: Contains common patches, including but not limited to:
     * Backport patches: `backport_patches.sh`
-    * Normal patches: `normal_patches.sh`
     * Syscall hook patches: `syscall_hook_patches.sh`
 * **`Bin`**: Contains the scripts needed for the project to make specific determinations or perform certain tasks.
 * **`.github/workflows`**: The main focus of this tutorial, containing the workflows used by GitHub Actions.
@@ -55,6 +54,7 @@ For users who have forked the project for personal compilation, you don't need t
     * **`PATCHES_BRANCH`**: The branch name, filled in the same way.
     * **`SUSFS_FOLDER_FIXED`**: The sub-directory in your project where your patches are located. Leave it blank if there is no sub-directory.
     * **`SUSFS_155_FIXED`**: If you need to patch for the 1.5.5 period, fill this in with the format `patch1,patch2`. Do not include the `.patch` extension.
+    * **`SUSFS_151X_FIXED`**: If you need to patch for the 1.5.1X (1.5.11-1.5.12) period, fill this in with the format `patch1,patch2`. Do not include the `.patch` extension.
     * **`SUSFS_LATEST_FIXED`**: If you need to patch the latest version, fill this in with the same format as above. You are allowed to fill in both, neither, or just one.
 * **`PYTHON_VERSION`**: You can set it to `2` or `3` if needed, but `2` currently only supports Ubuntu 20.04-22.04.
 * **`HOOK_METHOD`**: Depends on whether you use `normal` (the manual patching officially provided by KernelSU) or `syscall`.

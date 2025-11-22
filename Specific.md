@@ -32,12 +32,11 @@ Here's a breakdown of the directories:
 
       * Contains common patches, including but not limited to:
       * **`backport_patches.sh`**: Backport patches.
-      * **`normal_patches.sh`**: Regular patches.
       * **`syscall_hook_patches.sh`**: Syscall hook patches.
-      * **`ReKernel/`**: Contains `rekernel-X.X.patch` to add [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)](https://github.com/Sakion-Team/Re-Kernel) to the kernel.
+      * **`susfs_inline_hook_patches.sh`**: Automatically enabled based on SuSFS support, no need to set it up manually.
+      * **`ReKernel/`**: Contains `rekernel_extra.patch` and `rekernel_patches.sh` to add [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)] to the kernel.
       * **`Patch/`**:
-          * **`backport_kernel_read_and_kernel_write_to_ksu.patch`**: Used for backporting to kernels 4.9 and older.
-          * **`fix_kpm.patch`**: Fixes compilation errors caused by the [["stack frame" overflow vulnerability](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141)](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141).
+          * **`backport_kernel_read_and_kernel_write_to_ksu_X.X.patch`**: Used for backporting to kernels 4.9 and older.
           * **`set_memory_to_49_and_low.patch`**: A patch used for kernels 4.9 and older to adapt to KPM (SukiSU-Ultra).
           * **`susfs_upgrade_to_XXX.patch`**: Used to gradually update SuSFS to the latest version.
 
@@ -47,6 +46,7 @@ Here's a breakdown of the directories:
       * **`curlx.sh`**: A more detailed `curl` command call, from [[@yu13140](https://github.com/yu13140)](https://github.com/yu13140).
       * **`found_gcc.sh`**: Automates the parsing of GCC prefixes.
       * **`pack_error_files.sh`**: Used to package all relevant error files from `error.log` and upload them, in conjunction with `BUILD_DEBUGGER`.
+      * **`clean_hook.sh`**: For cleaning up the KernelSU Hook and SuSFS code that comes with the kernel.
 
   * **.github/workflows**
 
@@ -56,6 +56,8 @@ Here's a breakdown of the directories:
           * **`build-env`**: Initializes the compilation environment.
           * **`build-ready`**: Fetches AK3, KernelSU, the kernel itself, and so on.
           * **`patch-no-kprobe`**: Manually patches the kernel.
+          * **`patch-baseband-guard`**: Enabling BBG is used to protect kernel-critical partitions from malicious formatting.
+          * **`patch-hide-stuff`**: Injecting code to hide some LineageOS features.
           * **`patch-susfs`**: Enables SuSFS on the kernel.
           * **`patch-rekernel`**: Enables Re:Kernel on the kernel.
           * **`build-process`**: Executes the core compilation steps.
@@ -151,28 +153,28 @@ Here are other variables:
 
   * **`SUSFS_155_FIXED`**: The name of your patch for the 1.5.5 version, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
 
-  * **`SUSFS_LATEST_FIXED`**: Same as above, but for the latest version, 1.5.7-1.5.10. You are allowed to fill in both, neither, or just one.
+  * **`SUSFS_151X_FIXED`**: The name of your patch for the 1.5.1X (1.5.11-1.5.12) version, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
+  
+  * **`SUSFS_LATEST_FIXED`**: Same as above, but for the latest version. You are allowed to fill in both, neither, or just one.
 
   * **`REKERNEL_ENABLE`**: If you believe your device can run [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)](https://github.com/Sakion-Team/Re-Kernel) and you need it, you can enable this option (`true` or `false`).
 
   * **`HOOK_METHOD`**: We provide two ways to manually patch KernelSU:
 
-      * **`normal`**: The most common patching method. It generally works without issues and is suitable for devices with a kernel version ≥ 3.18 (ARM64).
       * **`syscall`**: The latest minimalist patching method. It seems to improve stealth but might have ISO compilation standard issues with older Clang versions. It now supports all kernels with a minimum version of 3.4. For kernels with a **version ≤ 4.9**, it will automatically execute patches for `kernel_write` and `kernel_read`, but secondary patching may be required. For newer kernels, this is not an issue.
-        * We don't recommend using **syscall** for kernels from **4.4-3.18**. This is because they might severely lack certain functions, which would prevent `kernel_write` and `kernel_read` from being patched as planned. Therefore, for **syscall**, I suggest using it for kernels from **5.4-4.9** and **3.4-3.10**.
       * **`tracepoint`**: It is created by ShirkNeko, the author of SukiSU-Ultra, based on Syscall Hook version 1.4. It further minimizes the patch size and is currently confirmed to support kernel versions between 3.18 and 5.4. However, please note that it currently `only supports SukiSU-Ultra`. (`Warning!` Enabling this patch may introduce additional patching scenarios!)
 
-  * **`HOOK_OLDER`**: If you need the `syscall` patch but your device or KernelSU doesn't support the latest version, you can enable this option for the 1.4 version of `syscall`.
+  * **`HOOK_OLDER`**: If you need the `syscall` patch but your device or KernelSU doesn't support the latest version, you can enable this option for `syscall`.
 
   * **`KPM_ENABLE`**: Enables compilation support for KPM in SukiSU-Ultra. This is an experimental feature, so use it with caution.
-
-  * **`KPM_FIX`**: ~~The current KPM feature might have a [["stack frame" overflow vulnerability](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141)](https://www.google.com/search?q=https://github.com/SukiSU-Ultra/SukiSU-Ultra/issues/141) that causes compilation to fail. If you encounter this issue, enable this option.~~
 
   * **`KPM_PATCH_SOURCE`**: You typically don't need to provide a binary download link for the patch yourself unless you have a specific need.
 
   * **`BASEBAND_GUARD_ENABLE`**: Baseband Guard is used to prevent the risk of important partitions (such as the baseband) being formatted. Enabling this option will automatically inject it into the kernel during compilation.
   
   * **`BASEBAND_GUARD_BOOT`**: After enabling this option, your kernel cannot be modified once the system has started, including but not limited to flashing via KernelFlasher or AnyKernel3. You will only be able to flash the kernel through fastboot or recovery.
+  
+  * **`HIDE_STUFF`**: Injecting code to hide some LineageOS features.
   
   * **`GENERATE_DTB`**: If your kernel needs a DTB file (not `.dtb`, `.dts`, or `.dtsi`) after compilation, you can enable this option to automatically perform the DTB generation step.
 
