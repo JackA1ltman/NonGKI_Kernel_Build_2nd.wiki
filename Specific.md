@@ -163,9 +163,7 @@ Here are other variables:
 
       * **`syscall`**: The latest minimalist patching method. It seems to improve stealth but might have ISO compilation standard issues with older Clang versions. It now supports all kernels with a minimum version of 3.4. For kernels with a **version ≤ 4.9**, it will automatically execute patches for `kernel_write` and `kernel_read`, but secondary patching may be required. For newer kernels, this is not an issue.
       * **`tracepoint`**: It is created by ShirkNeko, the author of SukiSU-Ultra, based on Syscall Hook version 1.4. It further minimizes the patch size and is currently confirmed to support kernel versions between 3.18 and 5.4. However, please note that it currently `only supports SukiSU-Ultra`. (`Warning!` Enabling this patch may introduce additional patching scenarios!)
-
-  * **`HOOK_OLDER`**: If you need the `syscall` patch but your device or KernelSU doesn't support the latest version, you can enable this option for `syscall`.
-
+      
   * **`KPM_ENABLE`**: Enables compilation support for KPM in SukiSU-Ultra. This is an experimental feature, so use it with caution.
 
   * **`KPM_PATCH_SOURCE`**: You typically don't need to provide a binary download link for the patch yourself unless you have a specific need.
