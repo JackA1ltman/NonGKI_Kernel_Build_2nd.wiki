@@ -34,7 +34,7 @@ Here's a breakdown of the directories:
       * **`backport_patches.sh`**: Backport patches.
       * **`syscall_hook_patches.sh`**: Syscall hook patches.
       * **`susfs_inline_hook_patches.sh`**: Automatically enabled based on SuSFS support, no need to set it up manually.
-      * **`ReKernel/`**: Contains `rekernel_extra.patch` and `rekernel_patches.sh` to add [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)] to the kernel.
+      * **`ReKernel/`**: Contains `rekernel_extra.patch` and `rekernel_patches.sh` to add [Re:Kernel](https://github.com/Sakion-Team/Re-Kernel) to the kernel.
       * **`Patch/`**:
           * **`backport_kernel_read_and_kernel_write_to_ksu_X.X.patch`**: Used for backporting to kernels 4.9 and older.
           * **`set_memory_to_49_and_low.patch`**: A patch used for kernels 4.9 and older to adapt to KPM (SukiSU-Ultra).
@@ -43,7 +43,7 @@ Here's a breakdown of the directories:
   * **Bin**
 
       * **`check_error.sh`**: Used with `BUILD_DEBUGGER` to detect compilation errors and provide suggestions.
-      * **`curlx.sh`**: A more detailed `curl` command call, from [[@yu13140](https://github.com/yu13140)](https://github.com/yu13140).
+      * **`curlx.sh`**: A more detailed `curl` command call, from @yu13140.
       * **`found_gcc.sh`**: Automates the parsing of GCC prefixes.
       * **`pack_error_files.sh`**: Used to package all relevant error files from `error.log` and upload them, in conjunction with `BUILD_DEBUGGER`.
       * **`clean_hook.sh`**: For cleaning up the KernelSU Hook and SuSFS code that comes with the kernel.
@@ -137,7 +137,7 @@ Here are other variables:
 
   * **`PYTHON_VERSION`**: The default `python` command in Ubuntu is Python 3, but Python 2 is still needed sometimes, so this variable is added. You can fill in **`2`** or **`3`**. If you just need to install Python 2 without changing the default Python, you can add `PYTHON=/usr/bin/python2` to **`EXTRA_CMDS`** to force Python 2 to be used for compilation.
 
-  * **`PACK_METHOD`**: The packaging method. Options are **`MKBOOTIMG`** and [**[Anykernel3](https://github.com/osm0sis/AnyKernel3)**](https://github.com/osm0sis/AnyKernel3). The default is Anykernel3.
+  * **`PACK_METHOD`**: The packaging method. Options are **`MKBOOTIMG`** and [Anykernel3](https://github.com/osm0sis/AnyKernel3). The default is Anykernel3.
 
   * **`KERNELSU_METHOD`**: The method for embedding KernelSU:
 
@@ -157,7 +157,7 @@ Here are other variables:
   
   * **`SUSFS_LATEST_FIXED`**: Same as above, but for the latest version. You are allowed to fill in both, neither, or just one.
 
-  * **`REKERNEL_ENABLE`**: If you believe your device can run [[Re:Kernel](https://github.com/Sakion-Team/Re-Kernel)](https://github.com/Sakion-Team/Re-Kernel) and you need it, you can enable this option (`true` or `false`).
+  * **`REKERNEL_ENABLE`**: If you believe your device can run [Re:Kernel](https://github.com/Sakion-Team/Re-Kernel) and you need it, you can enable this option (`true` or `false`).
 
   * **`HOOK_METHOD`**: We provide two ways to manually patch KernelSU:
 
