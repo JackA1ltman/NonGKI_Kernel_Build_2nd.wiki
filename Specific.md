@@ -38,7 +38,7 @@ Here's a breakdown of the directories:
       * **`Patch/`**:
           * **`backport_kernel_read_and_kernel_write_to_ksu_X.X.patch`**: Used for backporting to kernels 4.9 and older.
           * **`set_memory_to_49_and_low.patch`**: A patch used for kernels 4.9 and older to adapt to KPM (SukiSU-Ultra).
-          * **`susfs_upgrade_to_XXX.patch`**: Used to gradually update SuSFS to the latest version.
+          * **`susfs_patch_to_XXX.patch`**: Used to gradually patch SuSFS to the latest version.
 
   * **Bin**
 
@@ -121,8 +121,6 @@ Here are the device and kernel variables:
 
   * **`SUSFS_FIXED`**: Whether to enable SuSFS error patching, generally for secondary fixes after compilation errors occur. If this is `true` and **`PATCHES_SOURCE`** and **`PATCHES_BRANCH`** are incorrect, it will cause an error.
 
-  * **`SUSFS_UPDATE`**: Whether to perform the operation to update SuSFS to v1.5.7 (`true` or `false`).
-
   * **`AK3_SOURCE`**: The location of Anykernel3. Only a Git repository is supported.
 
   * **`AK3_BRANCH`**: The required branch of Anykernel3.
@@ -151,11 +149,7 @@ Here are other variables:
 
   * **`SUSFS_FOLDER_FIXED`**: The sub-directory in your project for secondary SuSFS patches. Leave it blank if there isn't one.
 
-  * **`SUSFS_155_FIXED`**: The name of your patch for the 1.5.5 version, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
-
-  * **`SUSFS_151X_FIXED`**: The name of your patch for the 1.5.1X (1.5.11-1.5.12) version, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
-  
-  * **`SUSFS_LATEST_FIXED`**: Same as above, but for the latest version. You are allowed to fill in both, neither, or just one.
+  * **`SUSFS_PATCH_FIXED`**: The name of your patch for the latest version, e.g., `patch1,patch2`. Do not include the `.patch` suffix.
 
   * **`REKERNEL_ENABLE`**: If you believe your device can run [Re:Kernel](https://github.com/Sakion-Team/Re-Kernel) and you need it, you can enable this option (`true` or `false`).
 

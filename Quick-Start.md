@@ -48,14 +48,12 @@ For users who have forked the project for personal compilation, you don't need t
     * Alternatively, you can use GNU GCC.
 * **`DEFCONFIG_NAME`**: Fill in the name of your defconfig.
 * **`KERNELSU_SOURCE`** and **`KERNELSU_BRANCH`**: You can fill in the branch version.
-* **`SUSFS_ENABLE`** and **`SUSFS_UPDATE`**: This depends on whether you need SuSFS. You can choose version 1.5.5 or the latest version.
+* **`SUSFS_ENABLE`**: This depends on whether you need SuSFS.
     * If you need to patch your own patches (in `xx.patch` format), enable `SUSFS_FIXED`.
     * **`PATCHES_SOURCE`**: If you enable patches, you need to fill in your project's address in the format `gooder123/NonGKI_Patcher`.
     * **`PATCHES_BRANCH`**: The branch name, filled in the same way.
     * **`SUSFS_FOLDER_FIXED`**: The sub-directory in your project where your patches are located. Leave it blank if there is no sub-directory.
-    * **`SUSFS_155_FIXED`**: If you need to patch for the 1.5.5 period, fill this in with the format `patch1,patch2`. Do not include the `.patch` extension.
-    * **`SUSFS_151X_FIXED`**: If you need to patch for the 1.5.1X (1.5.11-1.5.12) period, fill this in with the format `patch1,patch2`. Do not include the `.patch` extension.
-    * **`SUSFS_LATEST_FIXED`**: If you need to patch the latest version, fill this in with the same format as above. You are allowed to fill in both, neither, or just one.
+    * **`SUSFS_PATCH_FIXED`**: If you need to patch the latest version, fill this in with the same format as above. You are allowed to fill in both, neither, or just one.
 * **`PYTHON_VERSION`**: You can set it to `2` or `3` if needed, but `2` currently only supports Ubuntu 20.04-22.04.
 * **`HOOK_METHOD`**: `syscall` or `tracepoint`. We recommend choosing `syscall` first in all cases.
 * **`BUILD_OTHER_CONFIG`**: If your kernel separates defconfig and `.config`, meaning you need to merge the defconfig, enable this option.
