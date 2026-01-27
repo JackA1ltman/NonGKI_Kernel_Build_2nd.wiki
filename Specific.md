@@ -162,6 +162,8 @@ Here are other variables:
   
   * **`KPM_INLINE`**: Enables compilation support for KPM in SukiSU-Ultra. This is an experimental feature, so use it with caution.
 
+  * **`KPM_KPATCH_NEXT`**: If you need to pre-inject KPatch-Next during compilation, you can choose to enable this option.
+  
   * **`KPM_PATCH_SOURCE`**: You typically don't need to provide a binary download link for the patch yourself unless you have a specific need.
 
   * **`BASEBAND_GUARD_ENABLE`**: Baseband Guard is used to prevent the risk of important partitions (such as the baseband) being formatted. Enabling this option will automatically inject it into the kernel during compilation.
