@@ -115,7 +115,7 @@ Here are the device and kernel variables:
   
   * **`KERNELSU_AUTO_GET`**: If `true`, it will automatically select the KernelSU that meets the requirements from the three optional forks.
   
-  * **`KERNELSU_AUTO_FORK`**: You can choose from three options: magic, rsuntk, next, wild, and sukisu.
+  * **`KERNELSU_AUTO_FORK`**: You can choose from three options: xxksu, rsuntk, next, resukisu, and sukisu.
 
   * **`SUSFS_ENABLE`**: Whether to enable SuSFS during compilation (`true` or `false`).
 
