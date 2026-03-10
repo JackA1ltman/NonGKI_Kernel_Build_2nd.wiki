@@ -113,9 +113,9 @@ Here are the device and kernel variables:
 
   * **`KERNELSU_NAME`**: ~~Some KernelSU branches have different names, so you need to fill in the correct name. The default is `KernelSU`.~~
   
-  * **`KERNELSU_AUTO_GET`**: If `true`, it will automatically select the KernelSU that meets the requirements from the three optional forks.
+  * **`KERNELSU_AUTO_GET`**: If `true`, it will automatically select the KernelSU that meets the requirements from the five optional forks.
   
-  * **`KERNELSU_AUTO_FORK`**: You can choose from three options: xxksu, rsuntk, next, resukisu, and sukisu.
+  * **`KERNELSU_AUTO_FORK`**: You can choose from five options: xxksu, rsuntk, next, resukisu, and sukisu.
 
   * **`SUSFS_ENABLE`**: Whether to enable SuSFS during compilation (`true` or `false`).
 
