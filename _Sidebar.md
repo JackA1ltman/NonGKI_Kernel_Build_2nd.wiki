@@ -1,4 +1,47 @@
-### English
-* [Introduction](Home)
-* [Installation](Quick-Start)
-* [Advanced Usage](Specific)
+**🌐 Language / 语言**
+
+[English](en-Introduction) | [中文](序章)
+
+---
+
+**📖 English**
+
+- [Introduction](en-Introduction)
+- [Requirements](en-Requirements)
+
+**Local Build**
+
+- [Setting Up the Environment](en-Setting-Up-the-Environment)
+- [Choosing a Toolchain](en-Choosing-a-Toolchain)
+- [Compiling the Kernel](en-Compiling-the-Kernel)
+- [Packaging and Flashing](en-Packaging-and-Flashing)
+
+**Build with Actions**
+
+- [Fork the Repository](en-Fork-the-Repository)
+- [Configuring the YML File](en-Configuring-the-YML-File)
+- [Variable Reference](en-Variable-Reference)
+- [Running and Downloading Artifacts](en-Running-and-Downloading-Artifacts)
+- [Automated Release](en-Automated-Release)
+
+---
+
+**📖 中文**
+
+- [序章](序章)
+- [基础需求](基础需求)
+
+**基础编译**
+
+- [搭建基础环境](搭建基础环境)
+- [编译器选择](编译器选择)
+- [编译内核](编译内核)
+- [打包与刷入](打包与刷入)
+
+**利用 Action 构建内核**
+
+- [Fork 项目](Fork-项目)
+- [配置 YML 文件](配置-YML-文件)
+- [变量参考](变量参考)
+- [运行与产物](运行与产物)
+- [自动发布](自动发布)
