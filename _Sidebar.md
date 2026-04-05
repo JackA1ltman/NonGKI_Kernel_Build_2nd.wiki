@@ -24,6 +24,10 @@
 - [Running and Downloading Artifacts](en-Running-and-Downloading-Artifacts)
 - [Automated Release](en-Automated-Release)
 
+**Hide Root Trace**
+
+- [Hiding Root Common Methods](en-Hiding-Root-Common-Methods)
+
 ---
 
 **📖 中文**
@@ -45,3 +49,7 @@
 - [变量参考](变量参考)
 - [运行与产物](运行与产物)
 - [自动发布](自动发布)
+
+**隐藏Root痕迹**
+
+- [常规方式](隐藏Root常规方式)
