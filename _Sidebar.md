@@ -15,6 +15,7 @@
 - [Choosing a Toolchain](en-Choosing-a-Toolchain)
 - [Compiling the Kernel](en-Compiling-the-Kernel)
 - [Packaging and Flashing](en-Packaging-and-Flashing)
+- [Kernel Build FAQ](en-Kernel-Build-FAQ)
 
 **Build with Actions**
 
@@ -41,6 +42,7 @@
 - [编译器选择](编译器选择)
 - [编译内核](编译内核)
 - [打包与刷入](打包与刷入)
+- [内核编译答疑](内核编译答疑)
 
 **利用 Action 构建内核**
 
