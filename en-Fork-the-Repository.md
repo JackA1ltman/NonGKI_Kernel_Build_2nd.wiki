@@ -49,6 +49,6 @@ Example: `build-xiaomi-polaris-los-a15.yml`
 name: Build {Brand} {Model} ({Full ROM Name} {Android Version}) {Kernel Name (optional)}
 ```
 
-Example: `Build Xiaomi Mix2s (LineageOS Android15)`
+Example: `Build Xiaomi Mix2s (LineageOS A15)`
 
 > The second `name` field (inside the job definition) does not need the `Build` prefix.

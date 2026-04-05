@@ -49,6 +49,6 @@ build-{品牌}-{型号}-{系统简写}-{Android版本}-{内核名（可选）}.y
 name: Build {品牌} {型号} ({完整系统名称} {Android版本}) {内核名（可选）}
 ```
 
-示例：`Build Xiaomi Mix2s (LineageOS Android15)`
+示例：`Build Xiaomi Mix2s (LineageOS A15)`
 
 > 第二处 `name` 字段（job 内）不需要 `Build` 前缀。
