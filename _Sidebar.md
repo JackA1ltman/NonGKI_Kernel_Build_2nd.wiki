@@ -27,7 +27,7 @@
 
 **Hide Root Trace**
 
-- [Hiding Root Common Methods](en-Hiding-Root-Common-Methods)
+- [Common Methods](en-Hiding-Root-Common-Methods)
 
 ---
 
