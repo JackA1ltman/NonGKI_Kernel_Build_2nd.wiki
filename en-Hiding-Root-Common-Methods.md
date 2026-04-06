@@ -234,7 +234,7 @@ The following are recommended combinations for everyday use. They are not the on
 
 ### With SuSFS (KernelSU Fork only)
 
-**Setup 1: Any TEE module + Any TEE companion + HMA OSS + BRENE**
+**Setup 1: Any TEE module + Any TEE companion + Any Zygisk + HMA OSS + BRENE**
 
 - No LSPosed needed, reducing leak surface
 - BRENE handles automatic umount management

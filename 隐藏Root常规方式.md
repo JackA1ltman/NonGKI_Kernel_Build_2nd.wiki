@@ -233,7 +233,7 @@
 
 ### 引入 SuSFS（仅限 KernelSU Fork）
 
-**方案一：任意 TEE 类模块 + 任意 TEE 辅助模块 + HMA OSS + BRENE**
+**方案一：任意 TEE 类模块 + 任意 TEE 辅助模块 + 任意 Zygisk + HMA OSS + BRENE**
 
 - 无需 LSPosed，降低泄漏风险
 - BRENE 提供自动 umount 能力
