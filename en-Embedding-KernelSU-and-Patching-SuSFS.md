@@ -314,3 +314,78 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 ```
 
 Then follow the same build steps described in [Compiling the Kernel](en-Compiling-the-Kernel).
+
+---
+
+## Part 6 — Ambiguous SuSFS Patch Hunks
+ 
+Some hunks require flexible judgement rather than mechanical application of what the patch file specifies. This section documents known cases where the correct fix depends on the kernel version.
+ 
+### `security/selinux/avc.c`
+ 
+Locate the `rc = security_sid_to_context(...)` call and identify which parameter form is present. Choose the matching fix below.
+ 
+---
+ 
+#### Form 1: `(tsid, &scontext, &scontext_len)`
+ 
+**Common in**: Kernel 4.9
+ 
+The `state` parameter is absent, so no `sad` variable declaration is needed. Insert the following block at the appropriate location:
+ 
+```c
+if (unlikely(tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```
+ 
+---
+ 
+#### Form 2: `(state, tsid, &scontext, &scontext_len)`
+ 
+**Common in**: Kernels 4.14 — 4.19
+ 
+An incomplete `state` parameter is present, so a `sad` variable must be declared manually.
+ 
+**Step 1** — Add the declaration below `u32 scontext_len;`:
+ 
+```c
+	u32 scontext_len;
+#ifdef CONFIG_KSU_SUSFS
+	struct selinux_audit_data sad;
+#endif
+```
+ 
+**Step 2** — Insert the following block at the appropriate location:
+ 
+```c
+if (unlikely(sad.tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```
+ 
+---
+ 
+#### Form 3: `(sad->state, sad->tsid, &scontext, &scontext_len)`
+ 
+**Common in**: Kernel 5.4 and newer
+ 
+This is the complete `state` definition. Apply the upstream change directly:
+ 
+```c
+if (unlikely(sad->tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```

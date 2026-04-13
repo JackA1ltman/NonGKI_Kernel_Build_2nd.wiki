@@ -314,3 +314,78 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 ```
 
 随后按照 [编译内核](编译内核) 章节中的步骤执行编译即可。
+
+---
+
+## 六、争议 SuSFS 修补代码
+ 
+部分代码需要灵活处理，不能死板地照搬 Patch 文件的写法。本节记录已知存在版本差异的修补点。
+ 
+### `security/selinux/avc.c`
+ 
+定位到 `rc = security_sid_to_context(...)` 调用处，根据参数形式判断所属内核版本并选择对应修补方案。
+ 
+---
+ 
+#### 形式一：`(tsid, &scontext, &scontext_len)`
+ 
+**常见于**：4.9 内核
+ 
+缺少 `state` 参数，因此无需额外声明 `sad` 变量，直接在对应位置插入以下代码：
+ 
+```c
+if (unlikely(tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```
+ 
+---
+ 
+#### 形式二：`(state, tsid, &scontext, &scontext_len)`
+ 
+**常见于**：4.14 — 4.19 内核
+ 
+引入了不完整的 `state` 参数，需要额外声明 `sad` 变量。
+ 
+**第一步**：在 `u32 scontext_len;` 声明的下方添加：
+ 
+```c
+	u32 scontext_len;
+#ifdef CONFIG_KSU_SUSFS
+	struct selinux_audit_data sad;
+#endif
+```
+ 
+**第二步**：在对应位置插入：
+ 
+```c
+if (unlikely(sad.tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```
+ 
+---
+ 
+#### 形式三：`(sad->state, sad->tsid, &scontext, &scontext_len)`
+ 
+**常见于**：5.4 及更新内核
+ 
+为完整的 `state` 定义，直接合并上游修改即可：
+ 
+```c
+if (unlikely(sad->tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
+	if (rc)
+		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+	else
+		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+	goto bypass_orig_flow;
+}
+```
