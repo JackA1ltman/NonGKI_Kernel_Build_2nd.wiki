@@ -52,3 +52,20 @@ name: Build {品牌} {型号} ({完整系统名称} {Android版本}) {内核名�
 示例：`Build Xiaomi Mix2s (LineageOS A15)`
 
 > 第二处 `name` 字段（job 内）不需要 `Build` 前缀。
+
+## 创建 SuSFS 二次补丁单独项目
+ 
+若你需要将二次修补补丁用于自动化流程，建议为其创建一个独立的 GitHub 仓库进行管理。
+ 
+1. 点击 GitHub 右上角头像，找到 **Repositories** 并点击进入
+2. 点击右上角绿色 **New** 按钮
+3. 在 `Repository name*` 处填写仓库名称，例如：`NonGKI_Kernel_Patches`
+4. 点击右下角 **Create repository** 完成创建
+ 
+Clone 到本地后，建议按**设备维度**创建对应子目录来存放补丁文件，便于在 YML 中填写路径，例如：
+ 
+```
+NonGKI_Kernel_Patches/
+└── evox_mix2s_a15/
+    └── susfs_fixed.patch
+```

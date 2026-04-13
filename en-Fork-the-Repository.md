@@ -52,3 +52,20 @@ name: Build {Brand} {Model} ({Full ROM Name} {Android Version}) {Kernel Name (op
 Example: `Build Xiaomi Mix2s (LineageOS A15)`
 
 > The second `name` field (inside the job definition) does not need the `Build` prefix.
+
+## Creating a Separate Repository for SuSFS Secondary Patches
+ 
+If you need to use a secondary patch file in the automated Action pipeline, it is recommended to manage it in a dedicated GitHub repository.
+ 
+1. Click your avatar in the top-right corner of GitHub and go to **Repositories**
+2. Click the green **New** button in the top-right corner
+3. Enter a name in the `Repository name*` field, for example: `NonGKI_Kernel_Patches`
+4. Click **Create repository** at the bottom-right to finish
+ 
+After cloning it locally, organize patch files by device in subdirectories to make the path easy to reference in your YML configuration:
+ 
+```
+NonGKI_Kernel_Patches/
+└── evox_mix2s_a15/
+    └── susfs_fixed.patch
+```

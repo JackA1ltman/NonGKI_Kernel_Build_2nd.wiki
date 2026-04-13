@@ -1,0 +1,316 @@
+# 嵌入 KernelSU & SuSFS 修补
+
+在将内核推送到 Action 自动化编译之前，我们往往需要先在本地验证 KernelSU 与 SuSFS 的功能是否正常。
+
+**SuSFS** 是由 simonpunk（GitLab）开发的内核模块，提供挂载信息隐藏、AVC 审计信息隐藏、内核版本信息伪装等多项隐藏功能。由于其以内核补丁的形式存在，因此需要手动执行补丁脚本进行修补。
+
+本教程以 **ReSukiSU** 和 **小米 Mix2s 内核（evox_mix2s_a15）** 为例进行演示。
+
+---
+
+## 一、嵌入 KernelSU
+
+### 步骤 1：检查并清理已有的 KernelSU
+
+在嵌入前，先确认内核源码中是否已存在 KernelSU：
+
+- 若源码根目录下存在名为 `KernelSU` 的文件夹
+- 或 `fs/exec.c` 中存在 `CONFIG_KSU` 相关代码
+
+则说明已嵌入，需要先执行清理：
+
+```bash
+cp NonGKI_Kernel_Build_2nd/bin/clean_hook.sh Kernel/evox_mix2s_a15/
+cd Kernel/evox_mix2s_a15/
+bash clean_hook.sh
+```
+
+### 步骤 2：嵌入 KernelSU
+
+访问 [ReSukiSU 仓库](https://github.com/ReSukiSU/ReSukiSU)，进入 `kernel/` 文件夹，找到 `setup.sh`，点击右上角 **Raw** 按钮并复制链接。
+
+```bash
+cd Kernel/evox_mix2s_a15/
+curl -LSs "<setup.sh 的 Raw 链接>" | bash -s <分支名称>
+```
+
+也可以手动下载 `setup.sh` 并复制到内核源码目录后执行：
+
+```bash
+bash setup.sh <分支名称>
+```
+
+### 步骤 3：修改 defconfig
+
+打开 defconfig 文件（本例为 `arch/arm64/configs/vendor/mi845_defconfig`），在末尾添加：
+
+```
+CONFIG_KSU=y
+CONFIG_KSU_MANUAL_HOOK=y
+```
+
+> ReSukiSU 支持自动修补，可自行研究，此处不再赘述。
+
+### 步骤 4：执行手动 Hook 修补
+
+在开始前，需要了解两个修补脚本的区别：
+
+| 脚本 | 适用场景 |
+|------|----------|
+| `syscall_hook_patches.sh` | 仅嵌入 KernelSU，**不嵌入 SuSFS** 时使用 |
+| `susfs_inline_hook_patches.sh` | 同时嵌入 KernelSU **与 SuSFS** 时使用 |
+
+本节仅嵌入 KernelSU，使用 `syscall_hook_patches.sh`。若需要 SuSFS，请改用 `susfs_inline_hook_patches.sh`（详见下一章节）。
+
+```bash
+cp NonGKI_Kernel_Build_2nd/Patches/syscall_hook_patches.sh Kernel/evox_mix2s_a15/
+cp NonGKI_Kernel_Build_2nd/Patches/backport_patches.sh Kernel/evox_mix2s_a15/
+cd Kernel/evox_mix2s_a15/
+bash syscall_hook_patches.sh
+bash backport_patches.sh
+```
+
+两个脚本执行不分先后：`syscall_hook_patches.sh` 负责嵌入 Hook，`backport_patches.sh` 负责向后移植部分函数。
+
+> **注意**：脚本内含检测函数，请务必确保**先完成 KernelSU 嵌入（步骤 2）再执行脚本**。
+
+### 步骤 5：编译
+
+按照 [编译内核](编译内核) 章节中相同的步骤执行编译即可。
+
+---
+
+## 二、执行 SuSFS 修补
+
+> 由于 Non-GKI 内核的高度碎片化，无法保证所有设备在嵌入 SuSFS 后都能按预期工作。此处提供的兼容补丁基于 simonpunk 的原始代码制作，无法覆盖所有情况。
+
+### 步骤 1：应用 SuSFS 补丁
+
+首先确认自己的内核版本。若不确定，可查看内核源码根目录下的 `Makefile` 前两行。  
+
+```
+VERSION = 4
+PATCHLEVEL = 9
+```
+
+组合规则为：VERSION.PATCHLEVEL，这里就是4.9  
+
+确认后，我们执行如下命令
+
+```bash
+cp NonGKI_Kernel_Build_2nd/Patches/Patch/susfs_patch_to_<版本号>.patch Kernel/evox_mix2s_a15/
+cd Kernel/evox_mix2s_a15/
+patch -p1 < susfs_patch_to_4.9.patch
+```
+
+若补丁完全应用成功，不会产生任何 `.rej` 文件，可直接跳至[执行编译](#三执行编译)。
+
+若出现类似如下错误，则需要进行手动修补：
+
+```
+X out of X hunk FAILED -- saving rejects to file XXX/XXX.c.rej
+```
+
+### 步骤 2：手动修补 .rej 文件
+
+在开始前，先备份内核源码目录：
+
+```bash
+cp -r Kernel/evox_mix2s_a15 Kernel/evox_mix2s_a15_bak
+cd Kernel/evox_mix2s_a15
+```
+
+以错误 `1 out of 1 hunk FAILED -- saving rejects to file kernel/sys.c.rej` 为例，我们需要同时处理 `kernel/sys.c` 和 `kernel/sys.c.rej` 两个文件。
+
+推荐使用以下编辑器同时打开两个文件：
+
+- **KDE 用户**：Kate
+- **通用**：Zed、VSCode、Fresh Editor 等
+
+```bash
+kate kernel/sys.c.rej kernel/sys.c
+```
+
+---
+
+## 三、手动修补详解
+
+### 读懂 .rej 文件
+
+`.rej` 文件是标准的 Patch 格式，记录了**自动修补失败的代码段**，通常是因为目标文件的上下文与补丁预期的不一致。
+
+以 `kernel/sys.c.rej` 为例：
+
+```diff
+--- kernel/sys.c
++++ kernel/sys.c
+@@ -1240,12 +1240,18 @@ static int override_release(char __user *release, size_t len)
+ 	return ret;
+ }
+ 
++#ifdef CONFIG_KSU_SUSFS_SPOOF_UNAME
++extern void susfs_spoof_uname(struct new_utsname* tmp);
++#endif
+ SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
+ {
+ 	struct new_utsname tmp;
+ 
+ 	down_read(&uts_sem);
+ 	memcpy(&tmp, utsname(), sizeof(tmp));
++#ifdef CONFIG_KSU_SUSFS_SPOOF_UNAME
++	susfs_spoof_uname(&tmp);
++#endif
+ 	up_read(&uts_sem);
+```
+
+`+` 开头的行是**需要我们手动插入**的新代码，其余行是用于定位插入位置的上下文。
+
+### 定位插入位置的原则
+
+- 优先搜索**功能函数名**，如 `SYSCALL_DEFINE1(newuname, ...)` 通常全文唯一
+- 若存在多个同名函数，参数列表也是区分依据，可完整复制搜索
+- 若仍难以定位，可搜索较为独特的代码片段，如 `if (copy_to_user(name, &tmp, sizeof(tmp)))`
+- 灵活变通，不必强求上下文完全一致
+
+### 实际修补示例
+
+打开 `kernel/sys.c`，找到对应函数（可能长这样）：
+
+```c
+SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
+{
+	struct new_utsname tmp;
+
+	down_read(&uts_sem);
+	memcpy(&tmp, utsname(), sizeof(tmp));
+	if (current_uid().val == 0 &&
+		(!strncmp(current->comm, "bpfloader", 9) ||
+	    !strncmp(current->comm, "netbpfload", 10) ||
+	    !strncmp(current->comm, "netd", 4) ||
+	    !strncmp(current->comm, "uprobestats", 11))) {
+		strcpy(tmp.release, "5.10.240");
+		pr_debug("fake uname: %s release=%s\n",
+			 current->comm, tmp.release);
+	}
+	up_read(&uts_sem);
+	...
+}
+```
+
+> 本例来自 4.19 内核，多出了一段 BPF 伪装代码，干扰了自动修补流程。
+
+**第一处**：在函数定义前添加外部声明（直接插入，位置明确）：
+
+```c
+#ifdef CONFIG_KSU_SUSFS_SPOOF_UNAME
+extern void susfs_spoof_uname(struct new_utsname* tmp);
+#endif
+SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
+{
+	...
+}
+```
+
+**第二处**：在 `memcpy` 之后插入调用（忽略后续多出的 BPF 代码，找到最近的锚点即可）：
+
+修补后结果：
+
+```c
+SYSCALL_DEFINE1(newuname, struct new_utsname __user *, name)
+{
+	struct new_utsname tmp;
+
+	down_read(&uts_sem);
+	memcpy(&tmp, utsname(), sizeof(tmp));
+#ifdef CONFIG_KSU_SUSFS_SPOOF_UNAME
+	susfs_spoof_uname(&tmp);
+#endif
+	if (current_uid().val == 0 &&
+		(!strncmp(current->comm, "bpfloader", 9) ||
+	    !strncmp(current->comm, "netbpfload", 10) ||
+	    !strncmp(current->comm, "netd", 4) ||
+	    !strncmp(current->comm, "uprobestats", 11))) {
+		strcpy(tmp.release, "5.10.240");
+		pr_debug("fake uname: %s release=%s\n",
+			 current->comm, tmp.release);
+	}
+	up_read(&uts_sem);
+	...
+}
+```
+
+对其余 `.rej` 文件遵循相同原则逐一处理即可。
+
+---
+
+## 四、制作二次修补补丁
+
+若需要为自动化流程制作可复用的二次修补补丁，执行以下命令生成 diff：
+
+```bash
+git diff -u Kernel/evox_mix2s_a15_bak Kernel/evox_mix2s_a15 > susfs_fixed.patch
+```
+
+生成后打开 `susfs_fixed.patch`，可能会看到类似如下内容：
+
+```diff
+diff --git a/evox_mix2s_a15_bak/.git/index b/evox_mix2s_a15/.git/index
+index 48cdcb2..bf7b3e7 100644
+Binary files a/evox_mix2s_a15_bak/.git/index and b/evox_mix2s_a15/.git/index differ
+diff --git a/evox_mix2s_a15_bak/kernel/sys.c b/evox_mix2s_a15/kernel/sys.c
+index cdb8b16..3b26985 100644
+--- a/evox_mix2s_a15_bak/kernel/sys.c
++++ b/evox_mix2s_a15/kernel/sys.c
+@@ -1240,12 +1240,18 @@ ...
+```
+
+需要做两处处理：
+
+**第一步**：删除 `.git/index` 相关的前三行（二进制文件差异，对修补无用）：
+
+```diff
+diff --git a/evox_mix2s_a15_bak/kernel/sys.c b/evox_mix2s_a15/kernel/sys.c
+index cdb8b16..3b26985 100644
+--- a/evox_mix2s_a15_bak/kernel/sys.c
++++ b/evox_mix2s_a15/kernel/sys.c
+@@ -1240,12 +1240,18 @@ ...
+```
+
+**第二步**：将所有路径中的 `/evox_mix2s_a15_bak` 和 `/evox_mix2s_a15` 目录前缀全部删除，使路径还原为相对于内核源码根目录的形式：
+
+```diff
+diff --git a/kernel/sys.c b/kernel/sys.c
+index cdb8b16..3b26985 100644
+--- a/kernel/sys.c
++++ b/kernel/sys.c
+@@ -1240,12 +1240,18 @@ ...
+```
+
+至此，`susfs_fixed.patch` 制作完毕，可用于 Action 自动化流程中的二次修补。
+
+最后清理备份目录：
+
+```bash
+rm -rf Kernel/evox_mix2s_a15_bak
+```
+
+---
+
+## 五、执行编译
+
+在编译前，向 defconfig 文件末尾注入以下 SuSFS 相关配置项：
+
+```
+CONFIG_KSU_SUSFS=y
+CONFIG_KSU_SUSFS_SUS_PATH=y
+CONFIG_KSU_SUSFS_SUS_MOUNT=y
+CONFIG_KSU_SUSFS_SUS_KSTAT=y
+CONFIG_KSU_SUSFS_SPOOF_UNAME=y
+CONFIG_KSU_SUSFS_ENABLE_LOG=y
+CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
+CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
+CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
+CONFIG_KSU_SUSFS_SUS_MAP=y
+```
+
+随后按照 [编译内核](编译内核) 章节中的步骤执行编译即可。
