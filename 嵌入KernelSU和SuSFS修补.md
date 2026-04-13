@@ -389,3 +389,338 @@ if (unlikely(sad->tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_e
 	goto bypass_orig_flow;
 }
 ```
+ 
+---
+ 
+### `fs/namei.c`
+ 
+根据上游代码，此处修补涉及 `vfs_readlink` 函数、`res = readlink_copy(buffer, buflen, link);` 语句以及 `if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {...}` 判断。
+ 
+但实际情况中，古老内核的函数命名与上游存在差异，甚至存在函数缺失的情况，需根据当前内核的实际定义选择修补方案。
+ 
+---
+ 
+#### 形式一：仅存在 `int generic_readlink(...)`
+ 
+**常见于**：4.9 内核
+ 
+`generic_readlink` 实为 `vfs_readlink` 的部分代码形式。由于只存在 `res = readlink_copy(buffer, buflen, link);`，在其前方插入以下代码：
+ 
+```c
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+		res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+		if (!res) {
+			do_delayed_call(&done);
+			return res;
+		}
+	}
+#endif
+	res = readlink_copy(buffer, buflen, link);
+```
+ 
+---
+ 
+#### 形式二：`int generic_readlink(...)` 与 `int vfs_readlink(...)` 共存
+ 
+**常见于**：4.14 内核
+ 
+此形式的 `vfs_readlink` 内部存在 `return generic_readlink(dentry, buffer, buflen);`，仍依赖 `generic_readlink`。在完成形式一的修补后，还需对 `vfs_readlink` 进行补充修补，替换为以下完整实现：
+ 
+```c
+int vfs_readlink(struct dentry *dentry, char __user *buffer, int buflen)
+{
+	struct inode *inode = d_inode(dentry);
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	int res;
+#endif
+ 
+	if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {
+		if (unlikely(inode->i_op->readlink))
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		{
+			if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+				res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+				if (!res)
+					return res;
+			}
+			return inode->i_op->readlink(dentry, buffer, buflen);
+		}
+#else
+			return inode->i_op->readlink(dentry, buffer, buflen);
+#endif
+ 
+		if (!d_is_symlink(dentry))
+			return -EINVAL;
+ 
+		spin_lock(&inode->i_lock);
+		inode->i_opflags |= IOP_DEFAULT_READLINK;
+		spin_unlock(&inode->i_lock);
+	}
+ 
+	return generic_readlink(dentry, buffer, buflen);
+}
+EXPORT_SYMBOL(vfs_readlink);
+```
+ 
+---
+ 
+#### 形式三：仅存在 `int vfs_readlink(...)`
+ 
+**常见于**：4.19 及更新内核
+ 
+具有完整的 `vfs_readlink` 定义，直接采用上游 SuSFS 方案。在函数定义前添加外部声明，并替换函数体为以下完整实现：
+ 
+```c
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+extern int susfs_open_redirect_spoof_vfs_readlink(struct inode *inode, char __user *buffer, int buflen);
+#endif
+ 
+int vfs_readlink(struct dentry *dentry, char __user *buffer, int buflen)
+{
+	struct inode *inode = d_inode(dentry);
+	DEFINE_DELAYED_CALL(done);
+	const char *link;
+	int res;
+ 
+	if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {
+		if (unlikely(inode->i_op->readlink))
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		{
+			if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+				res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+				if (!res)
+					return res;
+			}
+			return inode->i_op->readlink(dentry, buffer, buflen);
+		}
+#else
+			return inode->i_op->readlink(dentry, buffer, buflen);
+#endif
+ 
+		if (!d_is_symlink(dentry))
+			return -EINVAL;
+ 
+		spin_lock(&inode->i_lock);
+		inode->i_opflags |= IOP_DEFAULT_READLINK;
+		spin_unlock(&inode->i_lock);
+	}
+ 
+	link = READ_ONCE(inode->i_link);
+	if (!link) {
+		link = inode->i_op->get_link(dentry, inode, &done);
+		if (IS_ERR(link))
+			return PTR_ERR(link);
+	}
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+		res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+		if (!res) {
+			do_delayed_call(&done);
+			return res;
+		}
+	}
+#endif
+	res = readlink_copy(buffer, buflen, link);
+	do_delayed_call(&done);
+	return res;
+}
+EXPORT_SYMBOL(vfs_readlink);
+```
+ 
+---
+ 
+### `fs/namespace.c`
+ 
+此文件存在两组函数名差异，且两组差异通常同时出现：
+ 
+| 旧版函数（4.9 — 4.14） | 新版函数（4.19+） |
+|------------------------|------------------|
+| `ida_remove` | `ida_free` |
+| `ida_pre_get` + `ida_get_new_above` | `ida_alloc_min` |
+ 
+> **注意**：若内核不支持 `ida_alloc_min`，须将 SuSFS 相关代码中所有 `ida_alloc_min` 调用替换为 `ida_simple_get`。
+> 例如将 `res = ida_alloc_min(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, GFP_KERNEL);` 替换为 `res = ida_simple_get(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, 0, GFP_KERNEL);`。
+ 
+---
+ 
+#### `static void mnt_free_id(struct mount *mnt)`
+ 
+**若使用 `ida_remove`**（4.9 — 4.14 内核）：
+ 
+```c
+static void mnt_free_id(struct mount *mnt)
+{
+	int id = mnt->mnt_id;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (id >= DEFAULT_KSU_MNT_ID) {
+		spin_lock(&mnt_id_lock);
+		ida_remove(&susfs_mnt_id_ida, id);
+		if (mnt_id_start > id)
+			mnt_id_start = id;
+		spin_unlock(&mnt_id_lock);
+		return;
+	}
+ 
+	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
+		return;
+	}
+ 
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	spin_lock(&mnt_id_lock);
+	ida_remove(&mnt_id_ida, id);
+	if (mnt_id_start > id)
+		mnt_id_start = id;
+	spin_unlock(&mnt_id_lock);
+}
+```
+ 
+**若使用 `ida_free`**（4.19+ 内核）：
+ 
+```c
+static void mnt_free_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
+		ida_free(&susfs_mnt_id_ida, mnt->mnt_id);
+		return;
+	}
+ 
+	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
+		return;
+	}
+ 
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_free(&mnt_id_ida, mnt->mnt_id);
+}
+```
+ 
+---
+ 
+#### `static int mnt_alloc_group_id(struct mount *mnt)`
+ 
+**若使用 `ida_pre_get`**（4.9 — 4.14 内核）：
+ 
+```c
+static int mnt_alloc_group_id(struct mount *mnt)
+{
+	int res;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (susfs_is_current_ksu_domain()) {
+		if (!ida_pre_get(&susfs_mnt_group_ida, GFP_KERNEL))
+			return -ENOMEM;
+		res = ida_get_new_above(&susfs_mnt_group_ida,
+					DEFAULT_KSU_MNT_GROUP_ID,
+					&mnt->mnt_group_id);
+		goto bypass_orig_flow;
+	}
+ 
+	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
+		return -ENOMEM;
+	res = ida_get_new_above(&mnt_group_ida,
+				mnt_group_start,
+				&mnt->mnt_group_id);
+bypass_orig_flow:
+#else
+	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
+		return -ENOMEM;
+ 
+	res = ida_get_new_above(&mnt_group_ida,
+				mnt_group_start,
+				&mnt->mnt_group_id);
+#endif
+	if (!res)
+		mnt_group_start = mnt->mnt_group_id + 1;
+ 
+	return res;
+}
+```
+ 
+**若使用 `ida_alloc_min`**（4.19+ 内核）：
+ 
+```c
+static int mnt_alloc_group_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	int res;
+ 
+	/* - mnt_alloc_group_id will unlikely get called after screen is unlocked on reboot,
+	 *   so here we can persistently check if current is ksu domain, and assign a sus
+	 *   mnt_group_id if so.
+	 * - Also we can re-use the original mnt_group_ida so there is no need to use
+	 *   another ida nor hook the mnt_release_group_id() function.
+	 */
+	if (susfs_is_current_ksu_domain()) {
+		res = ida_alloc_min(&susfs_mnt_group_ida, DEFAULT_KSU_MNT_GROUP_ID, GFP_KERNEL);
+		goto bypass_orig_flow;
+	}
+	res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
+bypass_orig_flow:
+#else
+	int res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
+#endif
+ 
+	if (res < 0)
+		return res;
+	mnt->mnt_group_id = res;
+	return 0;
+}
+```
+ 
+---
+ 
+#### `void mnt_release_group_id(struct mount *mnt)`
+ 
+**若使用 `ida_remove`**（4.9 — 4.14 内核）：
+ 
+```c
+void mnt_release_group_id(struct mount *mnt)
+{
+	int id = mnt->mnt_group_id;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (id >= DEFAULT_KSU_MNT_GROUP_ID) {
+		ida_remove(&susfs_mnt_group_ida, id);
+		if (mnt_group_start > id)
+			mnt_group_start = id;
+		mnt->mnt_group_id = 0;
+		return;
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_remove(&mnt_group_ida, id);
+	if (mnt_group_start > id)
+		mnt_group_start = id;
+	mnt->mnt_group_id = 0;
+}
+```
+ 
+**若使用 `ida_free`**（4.19+ 内核）：
+ 
+```c
+void mnt_release_group_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (mnt->mnt_group_id >= DEFAULT_KSU_MNT_GROUP_ID) {
+		ida_free(&susfs_mnt_group_ida, mnt->mnt_group_id);
+		mnt->mnt_group_id = 0;
+		return;
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_free(&mnt_group_ida, mnt->mnt_group_id);
+	mnt->mnt_group_id = 0;
+}
+```
+ 
+---
+ 
+### `fs/proc/task_mmu.c`
+ 
+- 若文件中存在 `seq_put_hex_ll`，按 **4.19 — 5.4** 补丁方案修补即可
+- 若不存在，则参考 **4.9 — 4.14** 补丁方案修补
+ 

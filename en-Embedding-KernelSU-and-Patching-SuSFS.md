@@ -389,3 +389,336 @@ if (unlikely(sad->tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_e
 	goto bypass_orig_flow;
 }
 ```
+
+---
+ 
+### `fs/namei.c`
+ 
+The upstream patch targets `vfs_readlink`, the `res = readlink_copy(buffer, buflen, link);` statement, and the `if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {...}` check. However, older kernels may use different function names or be missing functions entirely — choose the correct fix based on what is actually present in your source tree.
+ 
+---
+ 
+#### Form 1: Only `int generic_readlink(...)` exists
+ 
+**Common in**: Kernel 4.9
+ 
+`generic_readlink` is effectively a partial implementation of `vfs_readlink`. Since only `res = readlink_copy(buffer, buflen, link);` is present, insert the following block immediately before that statement:
+ 
+```c
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+		res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+		if (!res) {
+			do_delayed_call(&done);
+			return res;
+		}
+	}
+#endif
+	res = readlink_copy(buffer, buflen, link);
+```
+ 
+---
+ 
+#### Form 2: Both `int generic_readlink(...)` and `int vfs_readlink(...)` exist
+ 
+**Common in**: Kernel 4.14
+ 
+The `vfs_readlink` here contains `return generic_readlink(dentry, buffer, buflen);` and still delegates to `generic_readlink`. After applying the Form 1 patch to `generic_readlink`, also replace the entire `vfs_readlink` body with the following:
+ 
+```c
+int vfs_readlink(struct dentry *dentry, char __user *buffer, int buflen)
+{
+	struct inode *inode = d_inode(dentry);
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	int res;
+#endif
+ 
+	if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {
+		if (unlikely(inode->i_op->readlink))
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		{
+			if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+				res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+				if (!res)
+					return res;
+			}
+			return inode->i_op->readlink(dentry, buffer, buflen);
+		}
+#else
+			return inode->i_op->readlink(dentry, buffer, buflen);
+#endif
+ 
+		if (!d_is_symlink(dentry))
+			return -EINVAL;
+ 
+		spin_lock(&inode->i_lock);
+		inode->i_opflags |= IOP_DEFAULT_READLINK;
+		spin_unlock(&inode->i_lock);
+	}
+ 
+	return generic_readlink(dentry, buffer, buflen);
+}
+EXPORT_SYMBOL(vfs_readlink);
+```
+ 
+---
+ 
+#### Form 3: Only `int vfs_readlink(...)` exists
+ 
+**Common in**: Kernel 4.19 and newer
+ 
+A complete `vfs_readlink` definition is present. Apply the upstream SuSFS patch directly — add the extern declaration before the function and replace the body with the following:
+ 
+```c
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+extern int susfs_open_redirect_spoof_vfs_readlink(struct inode *inode, char __user *buffer, int buflen);
+#endif
+ 
+int vfs_readlink(struct dentry *dentry, char __user *buffer, int buflen)
+{
+	struct inode *inode = d_inode(dentry);
+	DEFINE_DELAYED_CALL(done);
+	const char *link;
+	int res;
+ 
+	if (unlikely(!(inode->i_opflags & IOP_DEFAULT_READLINK))) {
+		if (unlikely(inode->i_op->readlink))
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+		{
+			if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+				res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+				if (!res)
+					return res;
+			}
+			return inode->i_op->readlink(dentry, buffer, buflen);
+		}
+#else
+			return inode->i_op->readlink(dentry, buffer, buflen);
+#endif
+ 
+		if (!d_is_symlink(dentry))
+			return -EINVAL;
+ 
+		spin_lock(&inode->i_lock);
+		inode->i_opflags |= IOP_DEFAULT_READLINK;
+		spin_unlock(&inode->i_lock);
+	}
+ 
+	link = READ_ONCE(inode->i_link);
+	if (!link) {
+		link = inode->i_op->get_link(dentry, inode, &done);
+		if (IS_ERR(link))
+			return PTR_ERR(link);
+	}
+#ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
+	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
+		res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
+		if (!res) {
+			do_delayed_call(&done);
+			return res;
+		}
+	}
+#endif
+	res = readlink_copy(buffer, buflen, link);
+	do_delayed_call(&done);
+	return res;
+}
+EXPORT_SYMBOL(vfs_readlink);
+```
+ 
+---
+ 
+### `fs/namespace.c`
+ 
+This file has two pairs of function name differences that typically appear together:
+ 
+| Older API (4.9 — 4.14) | Newer API (4.19+) |
+|------------------------|-------------------|
+| `ida_remove` | `ida_free` |
+| `ida_pre_get` + `ida_get_new_above` | `ida_alloc_min` |
+ 
+> **Note**: If the kernel does not support `ida_alloc_min`, replace every `ida_alloc_min` call inside SuSFS-related code with `ida_simple_get`.
+> For example, replace `res = ida_alloc_min(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, GFP_KERNEL);` with `res = ida_simple_get(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, 0, GFP_KERNEL);`.
+ 
+---
+ 
+#### `static void mnt_free_id(struct mount *mnt)`
+ 
+**If `ida_remove` is present** (kernels 4.9 — 4.14):
+ 
+```c
+static void mnt_free_id(struct mount *mnt)
+{
+	int id = mnt->mnt_id;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (id >= DEFAULT_KSU_MNT_ID) {
+		spin_lock(&mnt_id_lock);
+		ida_remove(&susfs_mnt_id_ida, id);
+		if (mnt_id_start > id)
+			mnt_id_start = id;
+		spin_unlock(&mnt_id_lock);
+		return;
+	}
+ 
+	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
+		return;
+	}
+ 
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	spin_lock(&mnt_id_lock);
+	ida_remove(&mnt_id_ida, id);
+	if (mnt_id_start > id)
+		mnt_id_start = id;
+	spin_unlock(&mnt_id_lock);
+}
+```
+ 
+**If `ida_free` is present** (kernels 4.19+):
+ 
+```c
+static void mnt_free_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
+		ida_free(&susfs_mnt_id_ida, mnt->mnt_id);
+		return;
+	}
+ 
+	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
+		return;
+	}
+ 
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_free(&mnt_id_ida, mnt->mnt_id);
+}
+```
+ 
+---
+ 
+#### `static int mnt_alloc_group_id(struct mount *mnt)`
+ 
+**If `ida_pre_get` is present** (kernels 4.9 — 4.14):
+ 
+```c
+static int mnt_alloc_group_id(struct mount *mnt)
+{
+	int res;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (susfs_is_current_ksu_domain()) {
+		if (!ida_pre_get(&susfs_mnt_group_ida, GFP_KERNEL))
+			return -ENOMEM;
+		res = ida_get_new_above(&susfs_mnt_group_ida,
+					DEFAULT_KSU_MNT_GROUP_ID,
+					&mnt->mnt_group_id);
+		goto bypass_orig_flow;
+	}
+ 
+	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
+		return -ENOMEM;
+	res = ida_get_new_above(&mnt_group_ida,
+				mnt_group_start,
+				&mnt->mnt_group_id);
+bypass_orig_flow:
+#else
+	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
+		return -ENOMEM;
+ 
+	res = ida_get_new_above(&mnt_group_ida,
+				mnt_group_start,
+				&mnt->mnt_group_id);
+#endif
+	if (!res)
+		mnt_group_start = mnt->mnt_group_id + 1;
+ 
+	return res;
+}
+```
+ 
+**If `ida_alloc_min` is present** (kernels 4.19+):
+ 
+```c
+static int mnt_alloc_group_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	int res;
+ 
+	/* - mnt_alloc_group_id will unlikely get called after screen is unlocked on reboot,
+	 *   so here we can persistently check if current is ksu domain, and assign a sus
+	 *   mnt_group_id if so.
+	 * - Also we can re-use the original mnt_group_ida so there is no need to use
+	 *   another ida nor hook the mnt_release_group_id() function.
+	 */
+	if (susfs_is_current_ksu_domain()) {
+		res = ida_alloc_min(&susfs_mnt_group_ida, DEFAULT_KSU_MNT_GROUP_ID, GFP_KERNEL);
+		goto bypass_orig_flow;
+	}
+	res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
+bypass_orig_flow:
+#else
+	int res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
+#endif
+ 
+	if (res < 0)
+		return res;
+	mnt->mnt_group_id = res;
+	return 0;
+}
+```
+ 
+---
+ 
+#### `void mnt_release_group_id(struct mount *mnt)`
+ 
+**If `ida_remove` is present** (kernels 4.9 — 4.14):
+ 
+```c
+void mnt_release_group_id(struct mount *mnt)
+{
+	int id = mnt->mnt_group_id;
+ 
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (id >= DEFAULT_KSU_MNT_GROUP_ID) {
+		ida_remove(&susfs_mnt_group_ida, id);
+		if (mnt_group_start > id)
+			mnt_group_start = id;
+		mnt->mnt_group_id = 0;
+		return;
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_remove(&mnt_group_ida, id);
+	if (mnt_group_start > id)
+		mnt_group_start = id;
+	mnt->mnt_group_id = 0;
+}
+```
+ 
+**If `ida_free` is present** (kernels 4.19+):
+ 
+```c
+void mnt_release_group_id(struct mount *mnt)
+{
+#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+	if (mnt->mnt_group_id >= DEFAULT_KSU_MNT_GROUP_ID) {
+		ida_free(&susfs_mnt_group_ida, mnt->mnt_group_id);
+		mnt->mnt_group_id = 0;
+		return;
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 
+	ida_free(&mnt_group_ida, mnt->mnt_group_id);
+	mnt->mnt_group_id = 0;
+}
+```
+ 
+---
+ 
+### `fs/proc/task_mmu.c`
+ 
+- If `seq_put_hex_ll` is present in the file, apply the **4.19 — 5.4** patch variant
+- If it is absent, refer to the **4.9 — 4.14** patch variant instead
+ 
