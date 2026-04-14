@@ -721,7 +721,7 @@ void mnt_release_group_id(struct mount *mnt)
 
 #### `alloc_vfsmnt(...)`
 
-**若`alloc_vfsmnt(...);`中的函数为`name`：
+**若`alloc_vfsmnt(...);`**中的函数为`name`：
 
 ```c
  static struct mount *alloc_vfsmnt(const char *name)
@@ -749,7 +749,7 @@ void mnt_release_group_id(struct mount *mnt)
  		return ERR_PTR(-ENOMEM);
 ```
 
-**若`alloc_vfsmnt(...);`中的函数为`fc->source ?: "none"`：
+**若`alloc_vfsmnt(...);`**中的函数为`fc->source ?: "none"`：
 
 ```c
  struct vfsmount *vfs_create_mount(struct fs_context *fc)

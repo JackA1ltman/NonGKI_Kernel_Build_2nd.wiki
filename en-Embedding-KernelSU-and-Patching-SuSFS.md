@@ -719,7 +719,7 @@ void mnt_release_group_id(struct mount *mnt)
 
 #### `alloc_vfsmnt(...)`
 
-**If the function in `alloc_vfsmnt(...);` is `name`:：
+**If the function in `alloc_vfsmnt(...);`** is `name`:：
 
 ```c
  static struct mount *alloc_vfsmnt(const char *name)
@@ -747,7 +747,7 @@ void mnt_release_group_id(struct mount *mnt)
  		return ERR_PTR(-ENOMEM);
 ```
 
-**If the function in `alloc_vfsmnt(...);` is `fc->source ?: "none"`：
+**If the function in `alloc_vfsmnt(...);`** is `fc->source ?: "none"`：
 
 ```c
  struct vfsmount *vfs_create_mount(struct fs_context *fc)
