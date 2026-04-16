@@ -19,7 +19,7 @@ The oldest and most widely compatible root manager, supporting a very broad rang
 | Fork | Link |
 |------|------|
 | Magisk (official) | https://github.com/topjohnwu/Magisk |
-| Kitsune Mask | ~~https://github.com/KitsuneMagisk/Magisk~~ （Deleted） |
+| Kitsune Mask | ~~https://github.com/KitsuneMagisk/Magisk~~ (Deleted) |
 | Kitsune Mask Fork | https://t.me/KitsuneUfork |
 | Magisk Alpha | https://t.me/magiskalpha |
 
