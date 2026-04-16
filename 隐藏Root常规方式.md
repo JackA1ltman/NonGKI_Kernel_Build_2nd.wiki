@@ -19,7 +19,8 @@
 | Fork | 地址 |
 |------|------|
 | Magisk 原版 | https://github.com/topjohnwu/Magisk |
-| Kitsune Mask | https://t.me/KitsuneUfork |
+| Kitsune Mask | ~~https://github.com/KitsuneMagisk/Magisk~~ （已删除） |
+| Kitsune Mask Fork | https://t.me/KitsuneUfork |
 | Magisk Alpha | https://t.me/magiskalpha |
 
 ### APatch
