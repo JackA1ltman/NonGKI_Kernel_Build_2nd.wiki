@@ -334,13 +334,19 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 缺少 `state` 参数，因此无需额外声明 `sad` 变量，直接在对应位置插入以下代码：
  
 ```c
-if (unlikely(tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
-	if (rc)
-		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
-	else
-		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
-	goto bypass_orig_flow;
-}
+	rc = security_sid_to_context(tsid, &scontext, &scontext_len);
+
+#ifdef CONFIG_KSU_SUSFS
+	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
+		if (unlikely(tsid == susfs_ksu_sid)) {
+			if (rc)
+				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+			else
+				audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+			goto bypass_orig_flow;
+		}
+	}
+#endif
 ```
  
 ---
@@ -363,13 +369,19 @@ if (unlikely(tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enable
 **第二步**：在对应位置插入：
  
 ```c
-if (unlikely(sad.tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
-	if (rc)
-		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
-	else
-		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
-	goto bypass_orig_flow;
-}
+	rc = security_sid_to_context(state, tsid, &scontext, &scontext_len);
+
+#ifdef CONFIG_KSU_SUSFS
+	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
+		if (unlikely(sad.tsid == susfs_ksu_sid)) {
+			if (rc)
+				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+			else
+				audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+			goto bypass_orig_flow;
+		}
+	}
+#endif
 ```
  
 ---
@@ -381,13 +393,20 @@ if (unlikely(sad.tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_en
 为完整的 `state` 定义，直接合并上游修改即可：
  
 ```c
-if (unlikely(sad->tsid == susfs_ksu_sid && READ_ONCE(susfs_is_avc_log_spoofing_enabled))) {
-	if (rc)
-		audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
-	else
-		audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
-	goto bypass_orig_flow;
-}
+	rc = security_sid_to_context(sad->state, sad->tsid, &scontext,
+				     &scontext_len);
+
+#ifdef CONFIG_KSU_SUSFS
+	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
+		if (unlikely(sad->tsid == susfs_ksu_sid)) {
+			if (rc)
+				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+			else
+				audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+			goto bypass_orig_flow;
+		}
+	}
+#endif
 ```
  
 ---
