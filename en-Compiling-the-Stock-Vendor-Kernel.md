@@ -10,7 +10,7 @@ Each section in this page is independent — read only the one that applies to y
 
 ## OPPO / OnePlus / Realme
 
-The three brands under the BBK/OPLUS group maintain their kernel sources under separate GitHub accounts:
+The three brands under the ``Guangdong Oujia Holdings Co., Ltd.`` maintain their kernel sources under separate GitHub accounts:
 
 | Brand | GitHub Account |
 |-------|---------------|
