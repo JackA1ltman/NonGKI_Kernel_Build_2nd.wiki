@@ -96,7 +96,7 @@
 |------|------|------|
 | Zygisk Next | 闭源 | https://github.com/Dr-TSNG/ZygiskNext |
 | NeoZygisk | JingMatrix 的开源实现，隐藏性较强，但移除了 zygote32 支持 | https://github.com/JingMatrix/NeoZygisk |
-| NeoZygisk Fork | HSSkyBoy 的二改版本，着重增强隐藏性 | https://github.com/HSSkyBoy/NeoZygisk |
+| NyaZygisk | HSSkyBoy 的二改版本，着重增强隐藏性 | https://github.com/HSSkyBoy/NyaZygisk |
 | ReZygisk | PerformanC 的开源实现，基于 C 语言重构，性能更强，保留 zygote32 支持。注意：最新版本移除了对 Magisk Alpha 的支持 | https://github.com/PerformanC/ReZygisk |
 
 #### LSPosed
