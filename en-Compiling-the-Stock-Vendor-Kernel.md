@@ -226,6 +226,41 @@ A successful build ends with `CAT Image.gz-dtb`.
 
 ---
  
+### Redmi Note 7
+ 
+**Toolchain**: Google AOSP GCC 4.9 with full compiler capability (GCC-only build — no Clang required)
+ 
+#### Step 1: Get the Source Code
+ 
+```bash
+git clone -b lavender-q-oss \
+  https://github.com/MiCode/Xiaomi_Kernel_OpenSource \
+  lavender_kernel --depth 1
+```
+ 
+#### Step 2: Confirm the defconfig
+ 
+This device uses `lavender-perf_defconfig`, which is already included in the source tree — no manual extraction needed.
+ 
+#### Step 3: Build
+ 
+```bash
+# Generate .config
+make -j$(nproc --all) O=out ARCH=arm64 SUBARCH=arm64 DTC_EXT=dtc \
+  CROSS_COMPILE=/home/username/Gcc/google_gcc_arm64/bin/aarch64-linux-android- \
+  CROSS_COMPILE_ARM32=/home/username/Gcc/google_gcc_arm/bin/arm-linux-androideabi- \
+  lavender-perf_defconfig
+ 
+# Full build
+make -j$(nproc --all) O=out ARCH=arm64 SUBARCH=arm64 DTC_EXT=dtc \
+  CROSS_COMPILE=/home/username/Gcc/google_gcc_arm64/bin/aarch64-linux-android- \
+  CROSS_COMPILE_ARM32=/home/username/Gcc/google_gcc_arm/bin/arm-linux-androideabi-
+```
+ 
+A successful build ends with `CAT arch/arm64/boot/Image.gz-dtb`. Build warnings can be safely ignored.
+ 
+---
+ 
 ### Xiaomi 10 Ultra
  
 **Toolchain**: Clang r377782b + Google AOSP GCC 4.9
