@@ -6,7 +6,7 @@ This guide uses an Android-based mobile device as the reference platform.
 
 > If kernel compilation is your only goal, a mobile device offers far worse cost-efficiency than even a basic entry-level server. Make sure this is what you want before proceeding.
 
-> **Note**: Stock vendor kernels cannot be built directly through this project without modification. At minimum, either the kernel source or the project configuration must be adapted first.
+> **Note**: This project does not natively support compilation under ARM architecture, if you have the need, you can only realize the support by modifying the project source code.
 
 ---
 
