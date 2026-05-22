@@ -6,6 +6,8 @@ This guide uses an Android-based mobile device as the reference platform.
 
 > If kernel compilation is your only goal, a mobile device offers far worse cost-efficiency than even a basic entry-level server. Make sure this is what you want before proceeding.
 
+> **Note**: Stock vendor kernels cannot be built directly through this project without modification. At minimum, either the kernel source or the project configuration must be adapted first.
+
 ---
 
 ## Setting Up the Environment
@@ -63,14 +65,14 @@ cd kernel_sm8250/
 ### Step 2: Generate the .config File
 
 ```bash
-make ARCH=arm64 CC="clang" O=out \
+make ARCH=arm64 CC="ccache clang" O=out \
   vendor/kona-perf_defconfig vendor/oplus.config
 ```
 
 ### Step 3: Build
 
 ```bash
-make ARCH=arm64 CC="clang" O=out \
+make ARCH=arm64 CC="ccache clang" O=out \
   -j$(nproc --all) 2>&1 | tee error.log
 ```
 
