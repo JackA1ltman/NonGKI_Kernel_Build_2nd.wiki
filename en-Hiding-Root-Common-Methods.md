@@ -110,7 +110,7 @@ We need additional helper modules to effectively conceal root traces.
 | LSPosed IT | Official release, partially open-source | https://t.me/LSPosed |
 | Vector | Open-source alternative by JingMatrix, may have compatibility issues on some devices | https://github.com/JingMatrix/Vector |
 | ReLSPosed | Open-source alternative by ThePedroo, no longer maintained, missing libxposed API 101/102 | https://github.com/ThePedroo/ReLSPosed |
-| LSPosed Irena | Open-source alternative by re-zero001. A well-known fork that balances better performance with compatibility. | https://github.com/re-zero001/LSPosed-Irena |
+| LSPosed Irena | Open-source alternative by re-zero001. A well-known fork that balances better performance with compatibility | https://github.com/re-zero001/LSPosed-Irena |
 
 #### Hide My Applist (HMA)
 
@@ -120,8 +120,8 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 
 | Module | Notes | Link |
 |--------|-------|------|
-| HMA (official) | Official implementation by Dr-TSNG, not supported libxposed API 101/102. | https://github.com/Dr-TSNG/Hide-My-Applist |
-| HMAL | Fork by pumPCin — renames the package to evade detection, not supported libxposed API 101/102. | https://github.com/pumPCin/HMAL |
+| HMA (official) | Official implementation by Dr-TSNG, not supported libxposed API 101/102 | https://github.com/Dr-TSNG/Hide-My-Applist |
+| HMAL | Fork by pumPCin — renames the package to evade detection, not supported libxposed API 101/102 | https://github.com/pumPCin/HMAL |
 
 **Zygisk implementation:**
 
@@ -136,6 +136,7 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 | Module | Notes | Link |
 |--------|-------|------|
 | mm overlays | Official KernelSU example by tiann, OverlayFS-based, no longer maintained | https://github.com/tiann/KernelSU/actions/workflows/mm-overlay.yml |
+| Mountify | backslashxx is based on the OverlayFS implementation and has a number of special features | https://github.com/backslashxx/mountify |
 | Meta Magic Mount | Magic Mount implementation by 7a72, no longer maintained | ~~https://github.com/7a72/meta-magic_mount~~ (Deleted) |
 | Meta Magic Mount RS | Magic Mount implementation by Tools-cx-app, rewritten in Rust, no longer maintained | https://github.com/Tools-cx-app/meta-magic_mount-rs |
 | Meta Hybrid Mount | Hybrid OverlayFS + Magic Mount implementation; may have compatibility issues on some kernels | https://github.com/Hybrid-Mount/meta-hybrid_mount |

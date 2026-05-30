@@ -135,6 +135,7 @@
 | 模块 | 说明 | 地址 |
 |------|------|------|
 | mm overlays | tiann 的 KernelSU 官方示例，基于 OverlayFS，已停止更新 | https://github.com/tiann/KernelSU/actions/workflows/mm-overlay.yml |
+| Mountify | backslashxx 基于 OverlayFS 的实现，拥有较多特色功能 | https://github.com/backslashxx/mountify |
 | Meta Magic Mount | 7a72 基于 Magic Mount 的实现，已停止更新 | ~~https://github.com/7a72/meta-magic_mount~~ （已删除） |
 | Meta Magic Mount RS | Tools-cx-app 基于 Magic Mount 的实现，以 Rust 语言重构，已停止更新 | https://github.com/Tools-cx-app/meta-magic_mount-rs |
 | Meta Hybrid Mount | 混合 OverlayFS 与 Magic Mount 的实现，部分内核可能存在兼容性问题 | https://github.com/Hybrid-Mount/meta-hybrid_mount |
