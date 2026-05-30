@@ -138,7 +138,7 @@
 | Meta Magic Mount | 7a72 基于 Magic Mount 的实现 | https://github.com/7a72/meta-magic_mount |
 | Meta Magic Mount RS | Tools-cx-app 基于 Magic Mount 的实现，以 Rust 语言重构 | https://github.com/Tools-cx-app/meta-magic_mount-rs |
 | Meta Hybrid Mount | 混合 OverlayFS 与 Magic Mount 的实现，部分内核可能存在兼容性问题 | https://github.com/Hybrid-Mount/meta-hybrid_mount |
-| Kasumi | Anatdx 基于 HymoFS / Magic Mount / OverlayFS 的实现。HymoFS 可替代 SuSFS（需手动修补内核），部分内核可能存在兼容性问题 | https://github.com/Anatdx/hymo |
+| Kasumi | Anatdx 基于 HymoFS / Magic Mount / OverlayFS 的实现。HymoFS 可替代 SuSFS（需手动修补内核），部分内核可能存在兼容性问题 | https://github.com/Anatdx/Kasumi |
 
 > HymoFS：[https://github.com/Anatdx/Kasumi](https://github.com/Anatdx/Kasumi)，分支：androidXX_X.XX  
 > 手动修补或使用KPM  
