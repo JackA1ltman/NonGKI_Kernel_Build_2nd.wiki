@@ -109,7 +109,7 @@ We need additional helper modules to effectively conceal root traces.
 |--------|-------|------|
 | LSPosed IT | Official release, partially open-source | https://t.me/LSPosed |
 | Vector | Open-source alternative by JingMatrix, may have compatibility issues on some devices | https://github.com/JingMatrix/Vector |
-| ReLSPosed | Open-source alternative by ThePedroo, no longer maintained, missing libxposed API 101 | https://github.com/ThePedroo/ReLSPosed |
+| ReLSPosed | Open-source alternative by ThePedroo, no longer maintained, missing libxposed API 101/102 | https://github.com/ThePedroo/ReLSPosed |
 | LSPosed Irena | Open-source alternative by re-zero001. A well-known fork that balances better performance with compatibility. | https://github.com/re-zero001/LSPosed-Irena |
 
 #### Hide My Applist (HMA)
@@ -120,8 +120,8 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 
 | Module | Notes | Link |
 |--------|-------|------|
-| HMA (official) | Official implementation by Dr-TSNG | https://github.com/Dr-TSNG/Hide-My-Applist |
-| HMAL | Fork by pumPCin — renames the package to evade detection | https://github.com/pumPCin/HMAL |
+| HMA (official) | Official implementation by Dr-TSNG, not supported libxposed API 101/102. | https://github.com/Dr-TSNG/Hide-My-Applist |
+| HMAL | Fork by pumPCin — renames the package to evade detection, not supported libxposed API 101/102. | https://github.com/pumPCin/HMAL |
 
 **Zygisk implementation:**
 
