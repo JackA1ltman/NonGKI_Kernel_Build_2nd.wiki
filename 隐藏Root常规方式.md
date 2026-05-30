@@ -140,7 +140,7 @@
 | Meta Hybrid Mount | 混合 OverlayFS 与 Magic Mount 的实现，部分内核可能存在兼容性问题 | https://github.com/Hybrid-Mount/meta-hybrid_mount |
 | Kasumi | Anatdx 基于 HymoFS / Magic Mount / OverlayFS 的实现。HymoFS 可替代 SuSFS（需手动修补内核），部分内核可能存在兼容性问题 | https://github.com/Anatdx/hymo |
 
-> HymoFS：https://github.com/Anatdx/Kasumi，分支：androidXX_X.XX 手动修补或使用KPM  
+> HymoFS：(https://github.com/Anatdx/HymoFS)[https://github.com/Anatdx/HymoFS]，分支：androidXX_X.XX 手动修补或使用KPM  
 
 > 若已修补 HymoFS，除非有内核版本伪装等特殊需求，无需再修补 SuSFS。
 
