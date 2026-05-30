@@ -22,6 +22,7 @@
 | Kitsune Mask | ~~https://github.com/KitsuneMagisk/Magisk~~ （已删除） |
 | Kitsune Mask Fork | https://t.me/KitsuneUfork |
 | Magisk Alpha | https://t.me/magiskalpha |
+| Weave Mask | https://github.com/Seyud/WeaveMask |
 
 ### APatch
 
