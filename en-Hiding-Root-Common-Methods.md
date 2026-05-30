@@ -139,9 +139,10 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 | Meta Magic Mount | Magic Mount implementation by 7a72 | https://github.com/7a72/meta-magic_mount |
 | Meta Magic Mount RS | Magic Mount implementation by Tools-cx-app, rewritten in Rust | https://github.com/Tools-cx-app/meta-magic_mount-rs |
 | Meta Hybrid Mount | Hybrid OverlayFS + Magic Mount implementation; may have compatibility issues on some kernels | https://github.com/Hybrid-Mount/meta-hybrid_mount |
-| Hymo | Implementation by Anatdx using HymoFS / Magic Mount / OverlayFS. HymoFS can replace SuSFS (requires manual kernel patching); may have compatibility issues on some kernels | https://github.com/Anatdx/hymo |
+| Kasumi | Implementation by Anatdx using HymoFS / Magic Mount / OverlayFS. HymoFS can replace SuSFS (requires manual kernel patching); may have compatibility issues on some kernels | https://github.com/Anatdx/hymo |
 
-> HymoFS: https://github.com/Anatdx/HymoFS  
+> HymoFS: https://github.com/Anatdx/HymoFS, Branch：androidXX_X.XX. Manual hook or KPM.  
+
 > If you have already patched HymoFS into your kernel, there is generally no need to also patch SuSFS — unless you specifically need features like kernel version spoofing.
 
 #### TreatWheel
