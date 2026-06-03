@@ -70,9 +70,7 @@ bash syscall_hook_patches.sh
 bash backport_patches.sh
 ```
 
-The two scripts can be run in either order: `syscall_hook_patches.sh` injects the hook points, and `backport_patches.sh` backports certain kernel functions.
-
-> **Important**: Both scripts contain detection logic that checks for KernelSU. Always complete **Step 2** before running the scripts.
+> **Important**: The script contain detection logic that checks for KernelSU. Always complete **Step 2** before running the scripts.
 
 ### Step 5: Build
 

@@ -70,8 +70,6 @@ bash syscall_hook_patches.sh
 bash backport_patches.sh
 ```
 
-两个脚本执行不分先后：`syscall_hook_patches.sh` 负责嵌入 Hook，`backport_patches.sh` 负责向后移植部分函数。
-
 > **注意**：脚本内含检测函数，请务必确保**先完成 KernelSU 嵌入（步骤 2）再执行脚本**。
 
 ### 步骤 5：编译
