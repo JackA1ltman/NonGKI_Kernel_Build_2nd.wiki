@@ -70,7 +70,7 @@ bash syscall_hook_patches.sh
 bash backport_patches.sh
 ```
 
-> **注意**：脚本内含检测函数，请务必确保**先完成 KernelSU 嵌入（步骤 2）再执行脚本**。
+> **注意**：脚本内含检测函数，请务必确保**完成 KernelSU 嵌入（步骤 2）之后再执行脚本**。
 
 ### 步骤 5：编译
 

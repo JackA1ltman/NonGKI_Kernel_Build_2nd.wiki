@@ -70,7 +70,7 @@ bash syscall_hook_patches.sh
 bash backport_patches.sh
 ```
 
-> **Important**: The script contain detection logic that checks for KernelSU. Always complete **Step 2** before running the scripts.
+> **Important**: The script contain detection logic that checks for KernelSU. Always complete **Step 2** after running the scripts.
 
 ### Step 5: Build
 
