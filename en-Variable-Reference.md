@@ -107,6 +107,6 @@
 | `PYTHON_VERSION` | Set to `"2"` to enable Python 2 on Ubuntu 20.04/22.04 |
 | `FREE_MORE_SPACE` | `true` to free up additional disk space (~4 min overhead; non-container Ubuntu only) |
 | `REKERNEL_ENABLE` | `true` to embed [Re:Kernel](https://github.com/Sakion-Team/Re-Kernel); recommended for non-Google-ecosystem users running freezer apps |
+| `DROIDSPACES_ENABLE` | `true` to supported [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS) |
 | `HOOK_METHOD` | Leave as default (`Normal` / `Syscall`; Syscall is the current standard) |
 | `KERNEL_PATCH` | For kernel version ≤ 4.9 only — applies a backport patch when enabled |
-| `HIDE_STUFF` | `true` to inject code that obscures some LineageOS traces (limited effectiveness) |
