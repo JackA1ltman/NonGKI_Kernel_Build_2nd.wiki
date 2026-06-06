@@ -107,9 +107,9 @@
 | 模块 | 说明 | 地址 |
 |------|------|------|
 | LSPosed IT | 官方作品，有限开源 | https://t.me/LSPosed |
-| Vector | JingMatrix 的开源替代，部分设备可能存在兼容性问题 | https://github.com/JingMatrix/Vector |
+| Vector | JingMatrix 的开源替代，部分设备可能存在兼容性问题，缺少 libxposed API 102 | https://github.com/JingMatrix/Vector |
 | ReLSPosed | ThePedroo 的开源替代，已停止更新，缺少 libxposed API 101/102 | https://github.com/ThePedroo/ReLSPosed |
-| LSPosed Irena | re-zero001 的开源替代，知名Fork，兼顾更好的性能与兼容性 | https://github.com/re-zero001/LSPosed-Irena |
+| LSPosed Irena | re-zero001 的开源替代，知名Fork，兼顾更好的性能与兼容性，已停止更新，缺少 libxposed API 102 | https://github.com/re-zero001/LSPosed-Irena |
 
 #### Hide My Applist（HMA）
 

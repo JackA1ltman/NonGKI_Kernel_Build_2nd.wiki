@@ -108,9 +108,9 @@ We need additional helper modules to effectively conceal root traces.
 | Module | Notes | Link |
 |--------|-------|------|
 | LSPosed IT | Official release, partially open-source | https://t.me/LSPosed |
-| Vector | Open-source alternative by JingMatrix, may have compatibility issues on some devices | https://github.com/JingMatrix/Vector |
+| Vector | Open-source alternative by JingMatrix, may have compatibility issues on some devices, missing libxposed API 102 | https://github.com/JingMatrix/Vector |
 | ReLSPosed | Open-source alternative by ThePedroo, no longer maintained, missing libxposed API 101/102 | https://github.com/ThePedroo/ReLSPosed |
-| LSPosed Irena | Open-source alternative by re-zero001. A well-known fork that balances better performance with compatibility | https://github.com/re-zero001/LSPosed-Irena |
+| LSPosed Irena | Open-source alternative by re-zero001. A well-known fork that balances better performance with compatibility, no longer maintained, missing libxposed API 102 | https://github.com/re-zero001/LSPosed-Irena |
 
 #### Hide My Applist (HMA)
 
