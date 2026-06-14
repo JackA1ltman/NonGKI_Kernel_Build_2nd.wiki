@@ -59,6 +59,12 @@ Available in Lite and Pro branches — Pro is the mainline but still under devel
 
 This guide uses **KernelSU** as its reference, but applies equally to Magisk and APatch users.
 
+### ShiroSU
+
+ShiroSU development route is divided into: SSU NT (independent Root solution, different from Magisk, KernelSU, etc.), SSU Compat (Root manager compatible with a variety of Root solutions), but is still in the embryonic stage.
+
+- https://github.com/OOM-WG/ShiroSU
+
 ---
 
 ## Preparing the Modules

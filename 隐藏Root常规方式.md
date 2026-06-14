@@ -58,6 +58,12 @@
 
 本教程将以 **KernelSU** 为例，Magisk 和 APatch 用户同样适用。
 
+### ShiroSU
+
+ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、KernelSU等等），SSU Compat（兼容多种Root方案的Root管理器），但目前仍在萌芽阶段。
+
+- https://github.com/OOM-WG/ShiroSU
+
 ---
 
 ## 准备所需模块
