@@ -64,10 +64,8 @@ CONFIG_KSU_MANUAL_HOOK=y
 
 ```bash
 cp NonGKI_Kernel_Build_2nd/Patches/syscall_hook_patches.sh Kernel/evox_mix2s_a15/
-cp NonGKI_Kernel_Build_2nd/Patches/backport_patches.sh Kernel/evox_mix2s_a15/
 cd Kernel/evox_mix2s_a15/
 bash syscall_hook_patches.sh
-bash backport_patches.sh
 ```
 
 > **注意**：脚本内含检测函数，请务必确保**完成 KernelSU 嵌入（步骤 2）之后再执行脚本**。

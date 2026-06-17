@@ -64,10 +64,8 @@ This section covers the KernelSU-only case, so use `syscall_hook_patches.sh`. If
 
 ```bash
 cp NonGKI_Kernel_Build_2nd/Patches/syscall_hook_patches.sh Kernel/evox_mix2s_a15/
-cp NonGKI_Kernel_Build_2nd/Patches/backport_patches.sh Kernel/evox_mix2s_a15/
 cd Kernel/evox_mix2s_a15/
 bash syscall_hook_patches.sh
-bash backport_patches.sh
 ```
 
 > **Important**: The script contain detection logic that checks for KernelSU. Always complete **Step 2** after running the scripts.
