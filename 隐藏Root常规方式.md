@@ -156,7 +156,7 @@ ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、Ker
 
 > 仅限 ReZygisk
 
-- https://t.me/BlankAssistance
+- https://github.com/PerformanC/Treat-Wheel-Zygisk
 
 #### KPM 模块
 

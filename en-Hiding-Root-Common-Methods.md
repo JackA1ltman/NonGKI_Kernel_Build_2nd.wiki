@@ -157,7 +157,7 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 
 > ReZygisk only.
 
-- https://t.me/BlankAssistance
+- https://github.com/PerformanC/Treat-Wheel-Zygisk
 
 #### KPM Modules
 
