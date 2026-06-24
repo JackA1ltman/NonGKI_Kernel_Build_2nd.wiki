@@ -128,12 +128,13 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 |--------|-------|------|
 | HMA (official) | Official implementation by Dr-TSNG, not supported libxposed API 101/102 | https://github.com/Dr-TSNG/Hide-My-Applist |
 | HMAL | Fork by pumPCin — renames the package to evade detection, not supported libxposed API 101/102 | https://github.com/pumPCin/HMAL |
+| HMA OSS LSPosed | Open-source implementation by frknkrc44, LSPosed-based, actively maintained, lower detection risk | https://github.com/frknkrc44/HMA-OSS |
 
 **Zygisk implementation:**
 
 | Module | Notes | Link |
 |--------|-------|------|
-| HMA OSS | Open-source implementation by frknkrc44, Zygisk-based, actively maintained, lower detection risk | https://github.com/frknkrc44/HMA-OSS |
+| HMA OSS Zygisk | Open-source implementation by frknkrc44, Zygisk-based, actively maintained, lower detection risk | https://t.me/buggychat |
 
 #### Mount Modules / Meta Modules
 
