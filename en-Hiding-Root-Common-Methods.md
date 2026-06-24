@@ -165,7 +165,7 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 
 | Module | Link |
 |--------|------|
-| NoHello | https://t.me/BlankAssistance |
+| NoHello | https://t.me/welikeandroid |
 
 #### SuSFS
 

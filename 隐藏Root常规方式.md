@@ -164,7 +164,7 @@ ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、Ker
 
 | 模块 | 地址 |
 |------|------|
-| NoHello | https://t.me/BlankAssistance |
+| NoHello | https://t.me/welikeandroid |
 
 #### SuSFS
 
