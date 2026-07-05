@@ -106,6 +106,7 @@ We need additional helper modules to effectively conceal root traces.
 | NeoZygisk | Open-source implementation by JingMatrix, strong concealment, but drops zygote32 support | https://github.com/JingMatrix/NeoZygisk |
 | NyaZygisk | HSSkyBoy's fork, focused on further improving concealment | https://github.com/HSSkyBoy/NyaZygisk |
 | ReZygisk | Open-source implementation by PerformanC, rewritten in C for better performance, retains zygote32 support. Note: Magisk Alpha support was dropped in the latest release | https://github.com/PerformanC/ReZygisk |
+| Brezygisk | rrr333nnn333's fork | https://github.com/rrr333nnn333/BreZygisk |
 
 #### LSPosed
 
