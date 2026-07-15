@@ -50,7 +50,7 @@
 
 ### SKRoot
 
-默认 Root 隐藏能力最强，适配内核版本范围广，但**不支持模块系统**。分为 Lite 和 Pro 两个分支，Pro 为主线但仍在开发中（暂未完全开源）。
+默认 Root 隐藏能力最强，适配内核版本范围广，但**不支持类Magisk模块系统**。分为 Lite 和 Pro 两个分支，Pro 为主线但仍在开发中（暂未完全开源）。
 
 - https://github.com/abcz316/SKRoot-linuxKernelRoot
 

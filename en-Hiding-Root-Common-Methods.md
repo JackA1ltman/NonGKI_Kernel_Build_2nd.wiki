@@ -50,7 +50,7 @@ The following forks all support Non-GKI kernels:
 
 ### SKRoot
 
-The strongest default root concealment of any option here, with broad kernel version support, but **no module system**.
+The strongest default root concealment of any option here, with broad kernel version support, but **no like Magisk module system**.
 Available in Lite and Pro branches — Pro is the mainline but still under development and not yet fully open-source.
 
 - https://github.com/abcz316/SKRoot-linuxKernelRoot
