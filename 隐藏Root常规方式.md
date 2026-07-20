@@ -128,13 +128,13 @@ ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、Ker
 |------|------|------|
 | HMA 原版 | Dr-TSNG 的官方实现，不支持libxposed API 101/102 | https://github.com/Dr-TSNG/Hide-My-Applist |
 | HMAL | pumPCin 的 Fork，修改了包名以规避检测，不支持libxposed API 101/102 | https://github.com/pumPCin/HMAL |
-| HMA OSS LSPosed | frknkrc44 的开源实现，基于 LSPosed，积极维护，进一步降低被检测风险 | https://github.com/frknkrc44/HMA-OSS |
+| HMA OSS LSPosed | frknkrc44 的开源实现，基于 LSPosed，进一步降低被检测风险，已停止更新 | ~~https://github.com/frknkrc44/HMA-OSS~~ |
 
 **Zygisk 实现：**
 
 | 模块 | 说明 | 地址 |
 |------|------|------|
-| HMA OSS Zygisk | frknkrc44 的开源实现，基于 Zygisk，积极维护，进一步降低被检测风险 | https://t.me/buggychat |
+| HMA OSS Zygisk | frknkrc44 的开源实现，基于 Zygisk，积极维护，进一步降低被检测风险 | hhttps://github.com/frknkrc44/HMA-OSS |
 
 #### 挂载模块 / 元模块
 
