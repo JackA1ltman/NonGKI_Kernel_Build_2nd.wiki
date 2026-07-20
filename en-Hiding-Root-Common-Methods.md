@@ -135,7 +135,7 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 
 | Module | Notes | Link |
 |--------|-------|------|
-| HMA OSS Zygisk | Open-source implementation by frknkrc44, Zygisk-based, actively maintained, lower detection risk | https://t.me/buggychat |
+| HMA OSS Zygisk | Open-source implementation by frknkrc44, Zygisk-based, actively maintained, lower detection risk | https://github.com/frknkrc44/HMA-OSS |
 
 #### Mount Modules / Meta Modules
 

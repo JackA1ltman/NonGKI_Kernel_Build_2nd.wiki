@@ -134,7 +134,7 @@ ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、Ker
 
 | 模块 | 说明 | 地址 |
 |------|------|------|
-| HMA OSS Zygisk | frknkrc44 的开源实现，基于 Zygisk，积极维护，进一步降低被检测风险 | hhttps://github.com/frknkrc44/HMA-OSS |
+| HMA OSS Zygisk | frknkrc44 的开源实现，基于 Zygisk，积极维护，进一步降低被检测风险 | https://github.com/frknkrc44/HMA-OSS |
 
 #### 挂载模块 / 元模块
 
