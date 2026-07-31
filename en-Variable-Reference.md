@@ -110,3 +110,4 @@
 | `DROIDSPACES_ENABLE` | `true` to supported [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS) |
 | `HOOK_METHOD` | Leave as default (`Normal` / `Syscall`; Syscall is the current standard) |
 | `KERNEL_PATCH` | For kernel version ≤ 4.9 only — applies a backport patch when enabled |
+| `NOMOUNT_ENABLE` | `true` to put the kernel into nomount |
