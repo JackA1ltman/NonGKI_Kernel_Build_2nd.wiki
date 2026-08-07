@@ -93,6 +93,7 @@ We need additional helper modules to effectively conceal root traces.
 | Integrity Box | Bundles Play Integrity Fix and other features, auto-fetches certificate info | https://github.com/MeowDump/Integrity-Box |
 | Tricky Addon Update Target List | WebUI interface for managing certificates, app lists, security patch spoofing, etc. | https://github.com/KOWX712/Tricky-Addon-Update-Target-List |
 | Tricky Addon Enhanced | Enginex0's enhanced fork — stronger concealment and improved certificate fetching | https://github.com/Enginex0/tricky-addon-enhanced |
+| specter | Getting strong integrity, TEESimulator management, detection solve | https://github.com/dpejoh/specter |
 
 ### 2. Optional Modules
 

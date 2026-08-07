@@ -92,7 +92,7 @@ ShiroSU发展路线分为：SSU NT（独立的Root方案，区别于Magisk、Ker
 | Integrity Box | 整合 Play Integrity Fix 等多项功能，可自动获取证书信息 | https://github.com/MeowDump/Integrity-Box |
 | Tricky Addon Update Target List | 提供 WebUI 设置界面，可管理证书、程序列表、安全补丁等 | https://github.com/KOWX712/Tricky-Addon-Update-Target-List |
 | Tricky Addon Enhanced | Enginex0 的增强 Fork，强化隐藏性与证书获取能力 | https://github.com/Enginex0/tricky-addon-enhanced |
-
+| specter | 实现了Play Integrity健壮，规避部分Root检测，以及TEE Simulator管理 | https://github.com/dpejoh/specter |
 ### 2. 可选模块
 
 #### Zygisk
