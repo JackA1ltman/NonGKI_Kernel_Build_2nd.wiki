@@ -959,3 +959,65 @@ orig_flow:
 }
 ```
  
+---
+
+### `fs/stat.c`
+ 
+Some older kernels are missing the `request_mask` function. (Often done with statx backporting.)
+ 
+The core controversy of the fix is the function implementation of `getattr`, which is essentially just consistent with the system.
+ 
+If your kernel has `request_mask`, apply the following patch directly:
+```c
+int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
+		      u32 request_mask, unsigned int query_flags)
+{
+	struct inode *inode = d_backing_inode(path->dentry);
+
+	memset(stat, 0, sizeof(*stat));
+	stat->result_mask |= STATX_BASIC_STATS;
+	request_mask &= STATX_ALL;
+	query_flags &= KSTAT_QUERY_FLAGS;
+	if (inode->i_op->getattr)
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	{
+		int err = inode->i_op->getattr(path, stat, request_mask,
+					    query_flags);
+		if (!err)
+			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		return err;
+	}
+#else
+		return inode->i_op->getattr(path, stat, request_mask,
+					    query_flags);
+#endif
+
+	generic_fillattr(inode, stat);
+	return 0;
+}
+EXPORT_SYMBOL(vfs_getattr_nosec);
+```
+
+Otherwise remove the code involving the `request_mask` function and replace it with the kernel's old expression.
+
+```c
+int vfs_getattr_nosec(struct path *path, struct kstat *stat)
+{
+	struct inode *inode = d_backing_inode(path->dentry);
+
+	if (inode->i_op->getattr)
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	{
+		int err = inode->i_op->getattr(path->mnt, path->dentry, stat);
+		if (!err)
+			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		return err;
+	}
+#else
+		return inode->i_op->getattr(path->mnt, path->dentry, stat);
+#endif
+
+	generic_fillattr(inode, stat);
+	return 0;
+}
+```

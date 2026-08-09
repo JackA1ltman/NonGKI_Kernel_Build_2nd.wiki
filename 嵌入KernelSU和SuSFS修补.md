@@ -960,3 +960,66 @@ orig_flow:
 	}
 }
 ```
+
+---
+
+### `fs/stat.c`
+ 
+部分较古老的内核缺少 `request_mask` 函数向后移植（通常和statx移植同时进行）。
+ 
+修补的核心争议在于 `getattr` 的函数执行，本质上和系统一致即可。
+ 
+若你的内核存在 `request_mask`，直接应用如下补丁：
+```c
+int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
+		      u32 request_mask, unsigned int query_flags)
+{
+	struct inode *inode = d_backing_inode(path->dentry);
+
+	memset(stat, 0, sizeof(*stat));
+	stat->result_mask |= STATX_BASIC_STATS;
+	request_mask &= STATX_ALL;
+	query_flags &= KSTAT_QUERY_FLAGS;
+	if (inode->i_op->getattr)
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	{
+		int err = inode->i_op->getattr(path, stat, request_mask,
+					    query_flags);
+		if (!err)
+			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		return err;
+	}
+#else
+		return inode->i_op->getattr(path, stat, request_mask,
+					    query_flags);
+#endif
+
+	generic_fillattr(inode, stat);
+	return 0;
+}
+EXPORT_SYMBOL(vfs_getattr_nosec);
+```
+
+否则移除涉及`request_mask`函数的代码，并更换为内核的旧表达方式。
+
+```c
+int vfs_getattr_nosec(struct path *path, struct kstat *stat)
+{
+	struct inode *inode = d_backing_inode(path->dentry);
+
+	if (inode->i_op->getattr)
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	{
+		int err = inode->i_op->getattr(path->mnt, path->dentry, stat);
+		if (!err)
+			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		return err;
+	}
+#else
+		return inode->i_op->getattr(path->mnt, path->dentry, stat);
+#endif
+
+	generic_fillattr(inode, stat);
+	return 0;
+}
+```
