@@ -965,7 +965,7 @@ orig_flow:
 
 ### `fs/stat.c`
  
-部分较古老的内核缺少 `request_mask` 函数向后移植（通常和statx移植同时进行）。
+部分较古老的内核缺少 `request_mask` 函数向后移植（通常和 `vfs_statx` 的向后移植同时进行）。
  
 修补的核心争议在于 `getattr` 的函数执行，本质上和系统一致即可。
  

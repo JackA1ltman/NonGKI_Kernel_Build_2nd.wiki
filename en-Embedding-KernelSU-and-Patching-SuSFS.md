@@ -963,7 +963,7 @@ orig_flow:
 
 ### `fs/stat.c`
  
-Some older kernels are missing the `request_mask` function. (Often done with statx backporting.)
+Some older kernels are missing the `request_mask` function. (Often done with `vfs_statx` backporting.)
  
 The core controversy of the fix is the function implementation of `getattr`, which is essentially just consistent with the system.
  
