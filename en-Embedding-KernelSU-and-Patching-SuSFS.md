@@ -49,6 +49,12 @@ CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
+If you are using ReSukiSU, you usually also need to add it：
+```
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+```
+
 > ReSukiSU supports automatic hook patching — feel free to explore that option. It is not covered here.
 
 ### Step 4: Apply the Manual Hook Patch

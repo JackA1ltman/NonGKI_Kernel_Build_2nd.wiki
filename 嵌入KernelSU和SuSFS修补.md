@@ -49,6 +49,12 @@ CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
+如果你使用ReSukiSU，通常还需要添加：
+```
+CONFIG_KALLSYMS=y
+CONFIG_KALLSYMS_ALL=y
+```
+
 > ReSukiSU 支持自动修补，可自行研究，此处不再赘述。
 
 ### 步骤 4：执行手动 Hook 修补
