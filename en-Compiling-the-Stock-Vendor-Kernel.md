@@ -18,7 +18,7 @@ The three brands under the ``Guangdong Oujia Holdings Co., Ltd.`` maintain their
 | OPPO | [oppo-source](https://github.com/oppo-source) |
 | Realme | [realme-kernel-opensource](https://github.com/realme-kernel-opensource) |
 
-### OPPO Reno 10
+### OPPO Reno10
 
 **Toolchain**: ZyC Clang 10 + Google AOSP GCC 4.9
 
@@ -89,7 +89,7 @@ All kernel sources for Xiaomi Group brands are hosted in a single repository:
 
 - [MiCode/Xiaomi_Kernel_OpenSource](https://github.com/MiCode/Xiaomi_Kernel_OpenSource)
 
-### Redmi Note 9 5G
+### Xiaomi Redmi Note 9 5G
 
 **Toolchain**: Clang r377782b + Google AOSP GCC 4.9
 
@@ -226,7 +226,7 @@ A successful build ends with `CAT Image.gz-dtb`.
 
 ---
  
-### Redmi Note 7
+### Xiaomi Redmi Note 7
  
 **Toolchain**: Google AOSP GCC 4.9 with full compiler capability (GCC-only build — no Clang required)
  
@@ -261,7 +261,7 @@ A successful build ends with `CAT arch/arm64/boot/Image.gz-dtb`. Build warnings 
  
 ---
  
-### Xiaomi 10 Ultra
+### Xiaomi Mi 10 Ultra
  
 **Toolchain**: Clang r377782b + Google AOSP GCC 4.9
  
@@ -556,4 +556,3 @@ index 177e1abd..8aed281b 100644
 ```
  
 (The full patch covers all function declarations and inline functions in this header that contain `__packed` — the fix is identical throughout.)
- 

@@ -40,11 +40,11 @@
 | `KERNELSU_SOURCE` | KernelSU fork source URL (typically a `.sh` script; use `.git` for special cases) |
 | `KERNELSU_BRANCH` | KernelSU fork branch |
 | `KERNELSU_AUTO_GET` | `true` to skip manual SOURCE/BRANCH setup |
-| `KERNELSU_AUTO_FORK` | Choose from: `xxksu` (no SuSFS support) / `rsuntk` / `sukisu` / `resukisu` / `next` |
+| `KERNELSU_AUTO_FORK` | Choose from: `xxksu` (no SUSFS support) / `rsuntk` / `sukisu` / `resukisu` / `next` |
 | `KERNELSU_METHOD` | Integration method: `shell` (default) / `manual` / `only` |
-| `SUSFS_ENABLE` | `true` to enable SuSFS |
-| `SUSFS_FIXED` | `true` to apply a secondary patch (used with the SuSFS patch variables below) |
-| `PATCHES_SOURCE` | GitHub path to your SuSFS secondary patch repo (e.g. `Username/RepoName`) |
+| `SUSFS_ENABLE` | `true` to enable SUSFS |
+| `SUSFS_FIXED` | `true` to apply a secondary patch (used with the SUSFS patch variables below) |
+| `PATCHES_SOURCE` | GitHub path to your SUSFS secondary patch repo (e.g. `Username/RepoName`) |
 | `PATCHES_BRANCH` | Corresponding branch |
 | `SUSFS_FOLDER_FIXED` | Directory containing the patch file (e.g. `Patch`); leave empty if none |
 | `SUSFS_PATCH_FIXED` | Patch filename without the `.patch` extension (e.g. `susfs`) |
@@ -53,8 +53,8 @@
 
 | Variable | Description |
 |----------|-------------|
-| `PACK_METHOD` | `Anykernel3` or `MKBOOTIMG` |
-| `PACK_KMODULES` | `true` to bundle compiled `.ko` kernel modules into the Anykernel3 package |
+| `PACK_METHOD` | `AnyKernel3` or `MKBOOTIMG` |
+| `PACK_KMODULES` | `true` to bundle compiled `.ko` kernel modules into the AnyKernel3 package |
 
 ## KPM
 

@@ -29,15 +29,15 @@ This guide uses **LXC + Droidspaces**.
 
 ### Prepare a Rootfs
 
-**Ubuntu 24.04 ARM64 Rootfs** is the recommended choice.
+**Ubuntu 24.04 ARM64 rootfs** is the recommended choice.
 
-You can get a Rootfs using the following project:
+You can get a rootfs using the following project:
 
 - https://github.com/Droidspaces/Droidspaces-rootfs-builder
 
 ### Build the Base Compilation Environment
 
-After booting into the Rootfs, install the required dependencies:
+After booting into the rootfs, install the required dependencies:
 
 ```bash
 apt update && apt upgrade -y

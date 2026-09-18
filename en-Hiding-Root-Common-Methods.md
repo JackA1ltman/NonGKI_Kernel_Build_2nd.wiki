@@ -59,7 +59,7 @@ Available in Lite and Pro branches — Pro is the mainline but still under devel
 
 ### ShiroSU
 
-ShiroSU development route is divided into: SSU NT (independent Root solution, different from Magisk, KernelSU, etc.), SSU Compat (Root manager compatible with a variety of Root solutions), but is still in the embryonic stage.
+ShiroSU development route is divided into: SSU NT (independent root solution, different from Magisk, KernelSU, etc.), SSU Compat (root manager compatible with a variety of root solutions), but is still in the embryonic stage.
 
 - https://github.com/OOM-WG/ShiroSU
 
@@ -93,7 +93,7 @@ We need additional helper modules to effectively conceal root traces.
 | Integrity Box | Bundles Play Integrity Fix and other features, auto-fetches certificate info | https://github.com/MeowDump/Integrity-Box |
 | Tricky Addon Update Target List | WebUI interface for managing certificates, app lists, security patch spoofing, etc. | https://github.com/KOWX712/Tricky-Addon-Update-Target-List |
 | Tricky Addon Enhanced | Enginex0's enhanced fork — stronger concealment and improved certificate fetching | https://github.com/Enginex0/tricky-addon-enhanced |
-| specter | Getting strong integrity, TEESimulator management, detection solve | https://github.com/dpejoh/specter |
+| Specter | Getting strong integrity, TEESimulator management, detection solve | https://github.com/dpejoh/specter |
 
 ### 2. Optional Modules
 
@@ -164,18 +164,18 @@ Hides specified apps or modules from app list scans. Recommended to use alongsid
 |--------|------|
 | NoHello | https://t.me/welikeandroid |
 
-#### SuSFS
+#### SUSFS
 
-> KernelSU Fork only. Requires SuSFS to be injected into the kernel beforehand.
+> KernelSU Fork only. Requires SUSFS to be injected into the kernel beforehand.
 
-- SuSFS project: https://gitlab.com/simonpunk/susfs4ksu
+- SUSFS project: https://gitlab.com/simonpunk/susfs4ksu
 
-Companion modules (note: your KernelSU manager may already have built-in SuSFS management):
+Companion modules (note: your KernelSU manager may already have built-in SUSFS management):
 
 | Module | Notes | Link |
 |--------|-------|------|
-| BRENE | Auto-manages the umount list and provides various automated hiding measures, addressing gaps since SuSFS 2.0 | https://github.com/rrr333nnn333/BRENE |
-| SuSFS4ksu Module | Classic management module by sidex15, rich in customization options. Conflicts with BRENE — choose one | https://github.com/sidex15/susfs4ksu-module |
+| BRENE | Auto-manages the umount list and provides various automated hiding measures, addressing gaps since SUSFS 2.0 | https://github.com/rrr333nnn333/BRENE |
+| SUSFS4KSU Module | Classic management module by sidex15, rich in customization options. Conflicts with BRENE — choose one | https://github.com/sidex15/susfs4ksu-module |
 
 ---
 
@@ -241,14 +241,14 @@ The following are recommended combinations for everyday use. They are not the on
 
 ---
 
-### With SuSFS (KernelSU Fork only)
+### With SUSFS (KernelSU Fork only)
 
 **Setup 1: Any TEE module + Any TEE companion + Any Zygisk + HMA OSS + BRENE**
 
 - No LSPosed needed, reducing leak surface
 - BRENE handles automatic umount management
 
-**Setup 2: Any TEE module + Any TEE companion + Any Zygisk + Any LSPosed + Any HMA + SuSFS4ksu Module / BRENE / built-in KernelSU manager support**
+**Setup 2: Any TEE module + Any TEE companion + Any Zygisk + Any LSPosed + Any HMA + SUSFS4KSU Module / BRENE / built-in KernelSU manager support**
 
 - The most complete setup available
 - The most common advanced combination

@@ -1,10 +1,10 @@
-# 嵌入 KernelSU & SuSFS 修补
+# 嵌入 KernelSU & SUSFS 修补
 
-在将内核推送到 Action 自动化编译之前，我们往往需要先在本地验证 KernelSU 与 SuSFS 的功能是否正常。
+在将内核推送到 Actions 自动化编译之前，我们往往需要先在本地验证 KernelSU 与 SUSFS 的功能是否正常。
 
-**SuSFS** 是由 simonpunk（GitLab）开发的内核模块，提供挂载信息隐藏、AVC 审计信息隐藏、内核版本信息伪装等多项隐藏功能。由于其以内核补丁的形式存在，因此需要手动执行补丁脚本进行修补。
+**SUSFS** 是由 simonpunk (GitLab) 开发的内核模块，提供挂载信息隐藏、AVC 审计信息隐藏、内核版本信息伪装等多项隐藏功能。由于其以内核补丁的形式存在，因此需要手动执行补丁脚本进行修补。
 
-本教程以 **ReSukiSU** 和 **小米 Mix2s 内核（evox_mix2s_a15）** 为例进行演示。
+本教程以 **ReSukiSU** 和 **小米 MIX 2S 内核（evox_mix2s_a15）** 为例进行演示。
 
 ---
 
@@ -63,10 +63,10 @@ CONFIG_KALLSYMS_ALL=y
 
 | 脚本 | 适用场景 |
 |------|----------|
-| `syscall_hook_patches.sh` | 仅嵌入 KernelSU，**不嵌入 SuSFS** 时使用 |
-| `susfs_inline_hook_patches.sh` | 同时嵌入 KernelSU **与 SuSFS** 时使用 |
+| `syscall_hook_patches.sh` | 仅嵌入 KernelSU，**不嵌入 SUSFS** 时使用 |
+| `susfs_inline_hook_patches.sh` | 同时嵌入 KernelSU **与 SUSFS** 时使用 |
 
-本节仅嵌入 KernelSU，使用 `syscall_hook_patches.sh`。若需要 SuSFS，请改用 `susfs_inline_hook_patches.sh`（详见下一章节）。
+本节仅嵌入 KernelSU，使用 `syscall_hook_patches.sh`。若需要 SUSFS，请改用 `susfs_inline_hook_patches.sh`（详见下一章节）。
 
 ```bash
 cp NonGKI_Kernel_Build_2nd/Patches/syscall_hook_patches.sh Kernel/evox_mix2s_a15/
@@ -82,11 +82,11 @@ bash syscall_hook_patches.sh
 
 ---
 
-## 二、执行 SuSFS 修补
+## 二、执行 SUSFS 修补
 
-> 由于 Non-GKI 内核的高度碎片化，无法保证所有设备在嵌入 SuSFS 后都能按预期工作。此处提供的兼容补丁基于 simonpunk 的原始代码制作，无法覆盖所有情况。
+> 由于 Non-GKI 内核的高度碎片化，无法保证所有设备在嵌入 SUSFS 后都能按预期工作。此处提供的兼容补丁基于 simonpunk 的原始代码制作，无法覆盖所有情况。
 
-### 步骤 1：应用 SuSFS 补丁
+### 步骤 1：应用 SUSFS 补丁
 
 首先确认自己的内核版本。若不确定，可查看内核源码根目录下的 `Makefile` 前两行。  
 
@@ -95,7 +95,7 @@ VERSION = 4
 PATCHLEVEL = 9
 ```
 
-组合规则为：VERSION.PATCHLEVEL，这里就是4.9  
+组合规则为：VERSION.PATCHLEVEL，这里就是 4.9  
 
 确认后，我们执行如下命令
 
@@ -288,7 +288,7 @@ index cdb8b16..3b26985 100644
 @@ -1240,12 +1240,18 @@ ...
 ```
 
-至此，`susfs_fixed.patch` 制作完毕，可用于 Action 自动化流程中的二次修补。
+至此，`susfs_fixed.patch` 制作完毕，可用于 Actions 自动化流程中的二次修补。
 
 最后清理备份目录：
 
@@ -300,7 +300,7 @@ rm -rf Kernel/evox_mix2s_a15_bak
 
 ## 五、执行编译
 
-在编译前，向 defconfig 文件末尾注入以下 SuSFS 相关配置项：
+在编译前，向 defconfig 文件末尾注入以下 SUSFS 相关配置项：
 
 ```
 CONFIG_KSU_SUSFS=y
@@ -319,7 +319,7 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 
 ---
 
-## 六、争议 SuSFS 修补代码
+## 六、争议 SUSFS 修补代码
  
 部分代码需要灵活处理，不能死板地照搬 Patch 文件的写法。本节记录已知存在版本差异的修补点。
  
@@ -490,7 +490,7 @@ EXPORT_SYMBOL(vfs_readlink);
  
 **常见于**：4.19 及更新内核
  
-具有完整的 `vfs_readlink` 定义，直接采用上游 SuSFS 方案。在函数定义前添加外部声明，并替换函数体为以下完整实现：
+具有完整的 `vfs_readlink` 定义，直接采用上游 SUSFS 方案。在函数定义前添加外部声明，并替换函数体为以下完整实现：
  
 ```c
 #ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
@@ -560,7 +560,7 @@ EXPORT_SYMBOL(vfs_readlink);
 | `ida_remove` | `ida_free` |
 | `ida_pre_get` + `ida_get_new_above` | `ida_alloc_min` |
  
-> **注意**：若内核不支持 `ida_alloc_min`，须将 SuSFS 相关代码中所有 `ida_alloc_min` 调用替换为 `ida_simple_get`。
+> **注意**：若内核不支持 `ida_alloc_min`，须将 SUSFS 相关代码中所有 `ida_alloc_min` 调用替换为 `ida_simple_get`。
 > 例如将 `res = ida_alloc_min(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, GFP_KERNEL);` 替换为 `res = ida_simple_get(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, 0, GFP_KERNEL);`。
  
 ---
@@ -818,7 +818,7 @@ bypass_orig_flow:
  
 部分较古老的内核缺少 `inotify_mark_user_mask` 函数。
  
-修补的核心争议在于 `seq_printf` 的输出格式：**需确保 SuSFS 注入块与原始流程中的两处 `seq_printf` 所调用的函数完全一致**，但 `path.dentry` 部分应当保留（这是 SuSFS 用于路径伪装的关键）。
+修补的核心争议在于 `seq_printf` 的输出格式：**需确保 SUSFS 注入块与原始流程中的两处 `seq_printf` 所调用的函数完全一致**，但 `path.dentry` 部分应当保留（这是 SUSFS 用于路径伪装的关键）。
  
 若你的内核存在 `inotify_mark_user_mask`，直接应用如下补丁：
  
@@ -1006,7 +1006,7 @@ int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
 EXPORT_SYMBOL(vfs_getattr_nosec);
 ```
 
-否则移除涉及`request_mask`函数的代码，并更换为内核的旧表达方式。
+否则移除涉及 `request_mask` 函数的代码，并更换为内核的旧表达方式。
 
 ```c
 int vfs_getattr_nosec(struct path *path, struct kstat *stat)

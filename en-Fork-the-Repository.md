@@ -49,13 +49,13 @@ Example: `build-xiaomi-polaris-los-a15.yml`
 name: Build {Brand} {Model} ({Full ROM Name} {Android Version}) {Kernel Name (optional)}
 ```
 
-Example: `Build Xiaomi Mix2s (LineageOS A15)`
+Example: `Build Xiaomi Mi MIX 2S (LineageOS A15)`
 
 > The second `name` field (inside the job definition) does not need the `Build` prefix.
 
-## Creating a Separate Repository for SuSFS Secondary Patches
+## Creating a Separate Repository for SUSFS Secondary Patches
  
-If you need to use a secondary patch file in the automated Action pipeline, it is recommended to manage it in a dedicated GitHub repository.
+If you need to use a secondary patch file in the automated Actions pipeline, it is recommended to manage it in a dedicated GitHub repository.
  
 1. Click your avatar in the top-right corner of GitHub and go to **Repositories**
 2. Click the green **New** button in the top-right corner

@@ -16,7 +16,7 @@
 - [Compiling the Kernel](en-Compiling-the-Kernel)
 - [Compiling on a Mobile Device](en-Compiling-on-a-Mobile-Device)
 - [Compiling the Stock Vendor Kernel](en-Compiling-the-Stock-Vendor-Kernel)
-- [Embedding KernelSU & Patching SuSFS](en-Embedding-KernelSU-and-Patching-SuSFS)
+- [Embedding KernelSU & Patching SUSFS](en-Embedding-KernelSU-and-Patching-SUSFS)
 - [Packaging and Flashing](en-Packaging-and-Flashing)
 - [Kernel Build FAQ](en-Kernel-Build-FAQ)
 
@@ -46,18 +46,18 @@
 - [编译内核](编译内核)
 - [利用移动设备编译内核](利用移动设备编译内核)
 - [编译设备厂商原始内核](编译设备厂商原始内核)
-- [嵌入KernelSU & SuSFS修补](嵌入KernelSU和SuSFS修补)
+- [嵌入 KernelSU & SUSFS 修补](嵌入KernelSU和SUSFS修补)
 - [打包与刷入](打包与刷入)
 - [内核编译答疑](内核编译答疑)
 
-**利用 Action 构建内核**
+**利用 Actions 构建内核**
 
-- [Fork 项目](Fork-项目)
-- [配置 YML 文件](配置-YML-文件)
+- [Fork 项目](Fork项目)
+- [配置 YML 文件](配置YML文件)
 - [变量参考](变量参考)
 - [运行与产物](运行与产物)
 - [自动发布](自动发布)
 
-**隐藏Root痕迹**
+**隐藏 root 痕迹**
 
-- [常规方式](隐藏Root常规方式)
+- [常规方式](隐藏root常规方式)

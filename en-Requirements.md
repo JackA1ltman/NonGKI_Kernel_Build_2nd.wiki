@@ -25,5 +25,5 @@ Please confirm you meet the following requirements before getting started.
 | Ubuntu 24.04 | ✅ Best — recommended first choice |
 | Ubuntu 22.04 | ⚠️ Slightly older Binutils, but fine for Non-GKI kernels |
 | Arch Linux | ⚠️ Binutils too new — use LXC/Docker container to mitigate |
-| Windows WSL2 | ⚠️ Cannot fully utilize CPU performance |
+| Windows WSL 2 | ⚠️ Cannot fully utilize CPU performance |
 | Android Chroot/Proot | ❌ Not recommended |

@@ -1,10 +1,10 @@
-# Embedding KernelSU & Patching SuSFS
+# Embedding KernelSU & Patching SUSFS
 
-Before pushing a kernel to the automated Action pipeline, it is usually a good idea to verify that KernelSU and SuSFS work correctly with a local build first.
+Before pushing a kernel to the automated Actions pipeline, it is usually a good idea to verify that KernelSU and SUSFS work correctly with a local build first.
 
-**SuSFS** is a kernel module developed by simonpunk (GitLab). It provides several concealment features including mount information hiding, AVC audit log suppression, and kernel version spoofing. Because it is applied as a kernel patch rather than a loadable module, it must be integrated manually using patch scripts.
+**SUSFS** is a kernel module developed by simonpunk (GitLab). It provides several concealment features including mount information hiding, AVC audit log suppression, and kernel version spoofing. Because it is applied as a kernel patch rather than a loadable module, it must be integrated manually using patch scripts.
 
-This guide uses **ReSukiSU** and the **Xiaomi Mix2s kernel (evox_mix2s_a15)** as the working example.
+This guide uses **ReSukiSU** and the **Xiaomi Mi MIX 2S kernel (evox_mix2s_a15)** as the working example.
 
 ---
 
@@ -63,10 +63,10 @@ Two patch scripts are available — choose based on your setup:
 
 | Script | When to use |
 |--------|-------------|
-| `syscall_hook_patches.sh` | KernelSU **without** SuSFS |
-| `susfs_inline_hook_patches.sh` | KernelSU **with** SuSFS |
+| `syscall_hook_patches.sh` | KernelSU **without** SUSFS |
+| `susfs_inline_hook_patches.sh` | KernelSU **with** SUSFS |
 
-This section covers the KernelSU-only case, so use `syscall_hook_patches.sh`. If you plan to add SuSFS, use `susfs_inline_hook_patches.sh` instead (see Part 2).
+This section covers the KernelSU-only case, so use `syscall_hook_patches.sh`. If you plan to add SUSFS, use `susfs_inline_hook_patches.sh` instead (see Part 2).
 
 ```bash
 cp NonGKI_Kernel_Build_2nd/Patches/syscall_hook_patches.sh Kernel/evox_mix2s_a15/
@@ -82,11 +82,11 @@ Follow the same steps described in the [Compiling the Kernel](en-Compiling-the-K
 
 ---
 
-## Part 2 — Applying the SuSFS Patch
+## Part 2 — Applying the SUSFS Patch
 
-> Due to the highly fragmented nature of Non-GKI kernels, there is no guarantee that SuSFS will work out of the box on every device. The compatibility patches provided here are based on simonpunk's original code and cannot cover every possible situation.
+> Due to the highly fragmented nature of Non-GKI kernels, there is no guarantee that SUSFS will work out of the box on every device. The compatibility patches provided here are based on simonpunk's original code and cannot cover every possible situation.
 
-### Step 1: Apply the SuSFS Patch File
+### Step 1: Apply the SUSFS Patch File
 
 First, confirm your kernel version.
 
@@ -247,7 +247,7 @@ Apply the same approach to all remaining `.rej` files.
 
 ## Part 4 — Creating a Secondary Patch
 
-If you need a reusable patch file for the automated Action pipeline, generate a diff against the backup:
+If you need a reusable patch file for the automated Actions pipeline, generate a diff against the backup:
 
 ```bash
 git diff -u Kernel/evox_mix2s_a15_bak Kernel/evox_mix2s_a15 > susfs_fixed.patch
@@ -288,7 +288,7 @@ index cdb8b16..3b26985 100644
 @@ -1240,12 +1240,18 @@ ...
 ```
 
-`susfs_fixed.patch` is now ready for use in the Action automated pipeline.
+`susfs_fixed.patch` is now ready for use in the Actions automated pipeline.
 
 Finally, remove the backup directory:
 
@@ -300,7 +300,7 @@ rm -rf Kernel/evox_mix2s_a15_bak
 
 ## Part 5 — Build
 
-Before compiling, append the following SuSFS config entries to the defconfig file:
+Before compiling, append the following SUSFS config entries to the defconfig file:
 
 ```
 CONFIG_KSU_SUSFS=y
@@ -319,7 +319,7 @@ Then follow the same build steps described in [Compiling the Kernel](en-Compilin
 
 ---
 
-## Part 6 — Ambiguous SuSFS Patch Hunks
+## Part 6 — Ambiguous SUSFS Patch Hunks
  
 Some hunks require flexible judgement rather than mechanical application of what the patch file specifies. This section documents known cases where the correct fix depends on the kernel version.
  
@@ -488,7 +488,7 @@ EXPORT_SYMBOL(vfs_readlink);
  
 **Common in**: Kernel 4.19 and newer
  
-A complete `vfs_readlink` definition is present. Apply the upstream SuSFS patch directly — add the extern declaration before the function and replace the body with the following:
+A complete `vfs_readlink` definition is present. Apply the upstream SUSFS patch directly — add the extern declaration before the function and replace the body with the following:
  
 ```c
 #ifdef CONFIG_KSU_SUSFS_OPEN_REDIRECT
@@ -558,7 +558,7 @@ This file has two pairs of function name differences that typically appear toget
 | `ida_remove` | `ida_free` |
 | `ida_pre_get` + `ida_get_new_above` | `ida_alloc_min` |
  
-> **Note**: If the kernel does not support `ida_alloc_min`, replace every `ida_alloc_min` call inside SuSFS-related code with `ida_simple_get`.
+> **Note**: If the kernel does not support `ida_alloc_min`, replace every `ida_alloc_min` call inside SUSFS-related code with `ida_simple_get`.
 > For example, replace `res = ida_alloc_min(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, GFP_KERNEL);` with `res = ida_simple_get(&susfs_mnt_id_ida, DEFAULT_KSU_MNT_ID, 0, GFP_KERNEL);`.
  
 ---
@@ -816,7 +816,7 @@ bypass_orig_flow:
  
 Some older kernels are missing the `inotify_mark_user_mask` function.
  
-The key concern when patching this file is the `seq_printf` output: **the function calls inside the SuSFS injection block and in the original flow must be identical**, but the `path.dentry` references must be kept as-is — they are what SuSFS uses to spoof the reported path.
+The key concern when patching this file is the `seq_printf` output: **the function calls inside the SUSFS injection block and in the original flow must be identical**, but the `path.dentry` references must be kept as-is — they are what SUSFS uses to spoof the reported path.
  
 If your kernel has `inotify_mark_user_mask`, apply the following patch directly:
  

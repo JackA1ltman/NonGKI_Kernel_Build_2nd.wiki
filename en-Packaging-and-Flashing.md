@@ -4,14 +4,14 @@
 
 After a successful build, the kernel image is located at `out/arch/arm64/boot/`. Two packaging methods are available.
 
-## Method 1: Anykernel3
+## Method 1: AnyKernel3
 
 - Repository: `https://github.com/osm0sis/AnyKernel3`
 - Branch: `master`
 
 **Steps:**
 
-1. Move `out/arch/arm64/boot/Image.gz-dtb` into the Anykernel3 directory
+1. Move `out/arch/arm64/boot/Image.gz-dtb` into the AnyKernel3 directory
 
 2. Edit `anykernel.sh` and set the following three values:
 
@@ -21,7 +21,7 @@ BLOCK=auto;
 is_slot_device=auto;
 ```
 
-3. Zip the entire Anykernel3 directory into a flashable package
+3. Zip the entire AnyKernel3 directory into a flashable package
 
 4. Boot into Recovery and flash the zip
 

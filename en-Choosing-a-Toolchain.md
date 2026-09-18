@@ -8,7 +8,7 @@ Due to the fragmented history of older kernels, XML and repo tools are generally
 
 ### Clang (pick one)
 
-- **AOSP Clang 12** (`Lineage-20.0` branch):
+- **AOSP Clang 12** (`lineage-20.0` branch):
   `https://github.com/LineageOS/android_prebuilts_clang_kernel_linux-x86_clang-r416183b`
 - **ZyC Clang 10**:
   `https://github.com/ZyCromerZ/Clang/releases/download/10.0.1-20220724-release/Clang-10.0.1-20220724.tar.gz`
@@ -26,7 +26,7 @@ Due to the fragmented history of older kernels, XML and repo tools are generally
 
 - **LLVM 22**:
   `https://github.com/llvm/llvm-project/releases/download/llvmorg-22.1.2/LLVM-22.1.2-Linux-X64.tar.xz`
-  (LLVM 19–22 all work)
+  (LLVM 19 – 22 all work)
 - **Clang Neutron 18**: `https://github.com/Neutron-Toolchains/antman`
 
 Build flags: `LLVM=1 LLVM_IAS=1`
@@ -35,8 +35,8 @@ Build flags: `LLVM=1 LLVM_IAS=1`
 
 - ZyC Clang: `https://github.com/ZyCromerZ/Clang`
 - Yuki Clang 18 (`18.0.0` branch): `https://gitlab.com/TheXPerienceProject/yuki_clang/-/tree/18.0.0`
-- AOSP Clang 9–12: `https://github.com/Nicklas373/aosp-clang`
-- Proton Clang 13–19: `https://gitlab.com/LeCmnGend/clang` (v13 requires Ubuntu 18.04–20.04)
+- AOSP Clang 9 – 12: `https://github.com/Nicklas373/aosp-clang`
+- Proton Clang 13 – 19: `https://gitlab.com/LeCmnGend/clang` (v13 requires Ubuntu 18.04 – 20.04)
 - LLVM Clang 11 (`master` branch): `https://github.com/EviraKernel/Clang-11`
 - AOSP Clang 10 (`10.0` branch): `https://github.com/crdroidandroid/android_prebuilts_clang_host_linux-x86_clang-6364210.git`
 

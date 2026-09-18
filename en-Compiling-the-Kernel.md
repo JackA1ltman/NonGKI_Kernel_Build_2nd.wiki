@@ -2,7 +2,7 @@
 
 > Local Build · Step 3
 
-This example uses the **Xiaomi Mix2s** kernel for the custom ROM **Evolution X 10**:
+This example uses the **Xiaomi Mi MIX 2S** kernel for the custom ROM **Evolution X 10**:
 
 - Source: `https://github.com/Evolution-X-Devices/kernel_xiaomi_sdm845`
 - Branch: `vic`
@@ -28,7 +28,7 @@ The defconfig file lives under `arch/arm64/configs/` in the kernel source. Commo
 
 > **This example**: two config files need to be merged:
 > - `vendor/mi845_defconfig` — base Xiaomi config
-> - `vendor/polaris.config` — Mix2s-specific driver config
+> - `vendor/polaris.config` — MIX 2S specific driver config
 
 ## Step 2: Generate the .config File
 
@@ -68,7 +68,7 @@ make -j$(nproc --all) ARCH=arm64 O=out CC="clang" \
 | `-j$(nproc --all)` | Use all available CPU cores; or specify e.g. `-j4` |
 | `2>&1 \| tee error.log` | Save build output to `error.log` for debugging |
 
-Build time is roughly 5–30 minutes (1+ hour on a 2-core machine). A successful build ends with a line like:
+Build time is roughly 5 – 30 minutes (1+ hour on a 2-core machine). A successful build ends with a line like:
 
 ```
 OBJCOPY arch/arm64/boot/Image.gz

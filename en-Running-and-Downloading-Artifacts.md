@@ -2,7 +2,7 @@
 
 > Build with Actions · Step 3
 
-## Push and Trigger the Action
+## Push and Trigger the Actions
 
 Once your YML file is ready, push the changes:
 
@@ -12,7 +12,7 @@ git commit -m "Add my device build config"
 git push
 ```
 
-## Run the Workflow in Github Actions
+## Run the Workflow in GitHub Actions
 
 1. Go to your forked repository and click the **Actions** tab at the top
 2. On first use, click **I understand my workflows, go ahead and enable them**
@@ -27,5 +27,3 @@ After the run completes successfully (✅):
 1. Click the completed run entry to open the details page
 2. Scroll to the bottom and find the **Artifacts** section
 3. Click the download icon next to your artifact to download it
-
-> **Note**: Extract the downloaded archive once — the artifact is already a zip, and downloading it wraps it in another layer.

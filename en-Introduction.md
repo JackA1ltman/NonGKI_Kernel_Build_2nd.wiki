@@ -7,7 +7,7 @@ Welcome to this project. For many users, the very first step — building the ke
 ## Recommended Reading Order
 
 1. Local build from scratch (Environment → Toolchain → Compile → Package & Flash)
-2. Fork the project and learn how to automate kernel builds with Github Actions
+2. Fork the project and learn how to automate kernel builds with GitHub Actions
 3. Achieve your goal
 
 > No matter which step you are on — stay calm, think carefully, and take it one step at a time.

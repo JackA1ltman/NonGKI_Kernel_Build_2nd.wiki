@@ -1,6 +1,6 @@
 # Fork 项目
 
-> 利用 Action 构建内核 · 第一步
+> 利用 Actions 构建内核 · 第一步
 
 到这一步开始，一切都会变得顺利许多。
 
@@ -46,14 +46,14 @@ build-{品牌}-{型号}-{系统简写}-{Android版本}-{内核名（可选）}.y
 ## name 字段格式
 
 ```yaml
-name: Build {品牌} {型号} ({完整系统名称} {Android版本}) {内核名（可选）}
+name: Build {品牌} {型号} ({完整系统名称} {Android 版本}) {内核名（可选）}
 ```
 
-示例：`Build Xiaomi Mix2s (LineageOS A15)`
+示例：`Build Xiaomi Mi MIX 2S (LineageOS A15)`
 
 > 第二处 `name` 字段（job 内）不需要 `Build` 前缀。
 
-## 创建 SuSFS 二次补丁单独项目
+## 创建 SUSFS 二次补丁单独项目
  
 若你需要将二次修补补丁用于自动化流程，建议为其创建一个独立的 GitHub 仓库进行管理。
  
