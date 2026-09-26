@@ -329,17 +329,34 @@ Locate the `rc = security_sid_to_context(...)` call and identify which parameter
  
 ---
  
-#### Form 1: `(tsid, &scontext, &scontext_len)`
+#### Form 1: `(tsid, &scontext, &scontext_len)` or `(state, tsid, &scontext, &scontext_len)`
  
 **Common in**: Kernel 4.9
  
-The `state` parameter is absent, so no `sad` variable declaration is needed. Insert the following block at the appropriate location:
+The `state` parameter is absent or incomplete `state` parameter is present. Insert the following block at the appropriate location:
  
 ```c
 	rc = security_sid_to_context(tsid, &scontext, &scontext_len);
 
 #ifdef CONFIG_KSU_SUSFS
-	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
+	if (static_branch_likely(&susfs_is_avc_log_spoofing_enabled)) {
+		if (unlikely(tsid == susfs_ksu_sid)) {
+			if (rc)
+				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
+			else
+				audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
+			goto bypass_orig_flow;
+		}
+	}
+#endif
+```
+ 
+```c
+ 	rc = security_sid_to_context(state, tsid, &scontext, &scontext_len);
+
+
+#ifdef CONFIG_KSU_SUSFS
+	if (static_branch_likely(&susfs_is_avc_log_spoofing_enabled)) {
 		if (unlikely(tsid == susfs_ksu_sid)) {
 			if (rc)
 				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
@@ -353,42 +370,7 @@ The `state` parameter is absent, so no `sad` variable declaration is needed. Ins
  
 ---
  
-#### Form 2: `(state, tsid, &scontext, &scontext_len)`
- 
-**Common in**: Kernels 4.14 — 4.19
- 
-An incomplete `state` parameter is present, so a `sad` variable must be declared manually.
- 
-**Step 1** — Add the declaration below `u32 scontext_len;`:
- 
-```c
-	u32 scontext_len;
-#ifdef CONFIG_KSU_SUSFS
-	struct selinux_audit_data sad;
-#endif
-```
- 
-**Step 2** — Insert the following block at the appropriate location:
- 
-```c
-	rc = security_sid_to_context(state, tsid, &scontext, &scontext_len);
-
-#ifdef CONFIG_KSU_SUSFS
-	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
-		if (unlikely(sad.tsid == susfs_ksu_sid)) {
-			if (rc)
-				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
-			else
-				audit_log_format(ab, " tcontext=%s", "u:r:priv_app:s0:c512,c768");
-			goto bypass_orig_flow;
-		}
-	}
-#endif
-```
- 
----
- 
-#### Form 3: `(sad->state, sad->tsid, &scontext, &scontext_len)`
+#### Form 2: `(sad->state, sad->tsid, &scontext, &scontext_len)`
  
 **Common in**: Kernel 5.4 and newer
  
@@ -399,7 +381,7 @@ This is the complete `state` definition. Apply the upstream change directly:
 				     &scontext_len);
 
 #ifdef CONFIG_KSU_SUSFS
-	if (static_branch_likely(&susfs_avc_log_spoofing_key_true)) {
+	if (static_branch_likely(&susfs_is_avc_log_spoofing_enabled)) {
 		if (unlikely(sad->tsid == susfs_ksu_sid)) {
 			if (rc)
 				audit_log_format(ab, " tsid=%d", susfs_priv_app_sid);
@@ -421,7 +403,7 @@ The upstream patch targets `vfs_readlink`, the `res = readlink_copy(buffer, bufl
  
 #### Form 1: Only `int generic_readlink(...)` exists
  
-**Common in**: Kernel 4.9
+**Common in**: Kernel 4.4-4.9
  
 `generic_readlink` is effectively a partial implementation of `vfs_readlink`. Since only `res = readlink_copy(buffer, buflen, link);` is present, insert the following block immediately before that statement:
  
@@ -430,7 +412,8 @@ The upstream patch targets `vfs_readlink`, the `res = readlink_copy(buffer, bufl
 	if (SUSFS_IS_INODE_OPEN_REDIRECT(inode)) {
 		res = susfs_open_redirect_spoof_vfs_readlink(inode, buffer, buflen);
 		if (!res) {
-			do_delayed_call(&done);
+			if (inode->i_op->put_link)
+				inode->i_op->put_link(inode, cookie);
 			return res;
 		}
 	}
@@ -553,7 +536,7 @@ EXPORT_SYMBOL(vfs_readlink);
  
 This file has two pairs of function name differences that typically appear together:
  
-| Older API (4.9 — 4.14) | Newer API (4.19+) |
+| Older API (4.4 — 4.14) | Newer API (4.19+) |
 |------------------------|-------------------|
 | `ida_remove` | `ida_free` |
 | `ida_pre_get` + `ida_get_new_above` | `ida_alloc_min` |
@@ -563,81 +546,25 @@ This file has two pairs of function name differences that typically appear toget
  
 ---
  
-#### `static void mnt_free_id(struct mount *mnt)`
- 
-**If `ida_remove` is present** (kernels 4.9 — 4.14):
- 
-```c
-static void mnt_free_id(struct mount *mnt)
-{
-	int id = mnt->mnt_id;
- 
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	if (id >= DEFAULT_KSU_MNT_ID) {
-		spin_lock(&mnt_id_lock);
-		ida_remove(&susfs_mnt_id_ida, id);
-		if (mnt_id_start > id)
-			mnt_id_start = id;
-		spin_unlock(&mnt_id_lock);
-		return;
-	}
- 
-	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
-		return;
-	}
- 
-#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
- 
-	spin_lock(&mnt_id_lock);
-	ida_remove(&mnt_id_ida, id);
-	if (mnt_id_start > id)
-		mnt_id_start = id;
-	spin_unlock(&mnt_id_lock);
-}
-```
- 
-**If `ida_free` is present** (kernels 4.19+):
- 
-```c
-static void mnt_free_id(struct mount *mnt)
-{
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
-		ida_free(&susfs_mnt_id_ida, mnt->mnt_id);
-		return;
-	}
- 
-	if (mnt->mnt.mnt_flags & VFSMOUNT_MNT_FLAGS_KSU_UNSHARED_MNT) {
-		return;
-	}
- 
-#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
- 
-	ida_free(&mnt_id_ida, mnt->mnt_id);
-}
-```
- 
----
- 
 #### `static int mnt_alloc_group_id(struct mount *mnt)`
  
-**If `ida_pre_get` is present** (kernels 4.9 — 4.14):
+**If `ida_pre_get` is present** (kernels 4.4 — 4.14):
  
 ```c
 static int mnt_alloc_group_id(struct mount *mnt)
-{
-	int res;
+ {
+ 	int res;
  
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 	if (susfs_is_current_ksu_domain()) {
-		if (!ida_pre_get(&susfs_mnt_group_ida, GFP_KERNEL))
+		if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
 			return -ENOMEM;
-		res = ida_get_new_above(&susfs_mnt_group_ida,
+		res = ida_get_new_above(&mnt_group_ida,
 					DEFAULT_KSU_MNT_GROUP_ID,
 					&mnt->mnt_group_id);
 		goto bypass_orig_flow;
 	}
- 
+
 	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
 		return -ENOMEM;
 	res = ida_get_new_above(&mnt_group_ida,
@@ -647,16 +574,13 @@ bypass_orig_flow:
 #else
 	if (!ida_pre_get(&mnt_group_ida, GFP_KERNEL))
 		return -ENOMEM;
- 
+
 	res = ida_get_new_above(&mnt_group_ida,
 				mnt_group_start,
 				&mnt->mnt_group_id);
 #endif
-	if (!res)
-		mnt_group_start = mnt->mnt_group_id + 1;
- 
-	return res;
-}
+ 	if (!res)
+ 		mnt_group_start = mnt->mnt_group_id + 1;
 ```
  
 **If `ida_alloc_min` is present** (kernels 4.19+):
@@ -666,7 +590,7 @@ static int mnt_alloc_group_id(struct mount *mnt)
 {
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
 	int res;
- 
+
 	/* - mnt_alloc_group_id will unlikely get called after screen is unlocked on reboot,
 	 *   so here we can persistently check if current is ksu domain, and assign a sus
 	 *   mnt_group_id if so.
@@ -674,7 +598,7 @@ static int mnt_alloc_group_id(struct mount *mnt)
 	 *   another ida nor hook the mnt_release_group_id() function.
 	 */
 	if (susfs_is_current_ksu_domain()) {
-		res = ida_alloc_min(&susfs_mnt_group_ida, DEFAULT_KSU_MNT_GROUP_ID, GFP_KERNEL);
+		res = ida_alloc_min(&mnt_group_ida, DEFAULT_KSU_MNT_GROUP_ID, GFP_KERNEL);
 		goto bypass_orig_flow;
 	}
 	res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
@@ -683,59 +607,10 @@ bypass_orig_flow:
 	int res = ida_alloc_min(&mnt_group_ida, 1, GFP_KERNEL);
 #endif
  
-	if (res < 0)
-		return res;
-	mnt->mnt_group_id = res;
-	return 0;
-}
+ 	if (res < 0)
+ 		return res;
 ```
  
----
- 
-#### `void mnt_release_group_id(struct mount *mnt)`
- 
-**If `ida_remove` is present** (kernels 4.9 — 4.14):
- 
-```c
-void mnt_release_group_id(struct mount *mnt)
-{
-	int id = mnt->mnt_group_id;
- 
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	if (id >= DEFAULT_KSU_MNT_GROUP_ID) {
-		ida_remove(&susfs_mnt_group_ida, id);
-		if (mnt_group_start > id)
-			mnt_group_start = id;
-		mnt->mnt_group_id = 0;
-		return;
-	}
-#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
- 
-	ida_remove(&mnt_group_ida, id);
-	if (mnt_group_start > id)
-		mnt_group_start = id;
-	mnt->mnt_group_id = 0;
-}
-```
- 
-**If `ida_free` is present** (kernels 4.19+):
- 
-```c
-void mnt_release_group_id(struct mount *mnt)
-{
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	if (mnt->mnt_group_id >= DEFAULT_KSU_MNT_GROUP_ID) {
-		ida_free(&susfs_mnt_group_ida, mnt->mnt_group_id);
-		mnt->mnt_group_id = 0;
-		return;
-	}
-#endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
- 
-	ida_free(&mnt_group_ida, mnt->mnt_group_id);
-	mnt->mnt_group_id = 0;
-}
-```
-
 ---
 
 #### `alloc_vfsmnt(...)`
@@ -821,17 +696,14 @@ The key concern when patching this file is the `seq_printf` output: **the functi
 If your kernel has `inotify_mark_user_mask`, apply the following patch directly:
  
 ```c
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+#if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
 static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark, struct file *file)
 #else
 static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
-#endif
+#endif // #if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
 {
 	struct inotify_inode_mark *inode_mark;
 	struct inode *inode;
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	struct mount *mnt = NULL;
-#endif
 
 	if (!(mark->flags & FSNOTIFY_MARK_FLAG_ALIVE) ||
 	    !(mark->flags & FSNOTIFY_MARK_FLAG_INODE))
@@ -840,44 +712,60 @@ static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
 	inode_mark = container_of(mark, struct inotify_inode_mark, fsn_mark);
 	inode = igrab(mark->inode);
 	if (inode) {
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+		if (susfs_is_current_app_uid()) {
+			bool is_fuse = false;
+			if (susfs_is_inode_sus_kstat(inode, &is_fuse)) {
+				unsigned long ino = inode->i_ino;
+				dev_t dev = inode->i_sb->s_dev;
+				susfs_sus_kstat_spoof_inotify_fdinfo(&ino, &dev);
+				seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ",
+						inode_mark->wd, ino, dev,
+						inotify_mark_user_mask(mark));
+				show_mark_fhandle(m, inode);
+				seq_putc(m, '\n');
+				iput(inode);
+				return;
+			}
+		}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-		mnt = real_mount(file->f_path.mnt);
-		if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID &&
-			likely(susfs_is_current_proc_umounted()))
-		{
-			struct path path;
-			char *pathname = kmalloc(PAGE_SIZE, GFP_KERNEL);
-			char *dpath;
-			if (!pathname) {
-				goto orig_flow;
-			}
-			dpath = d_path(&file->f_path, pathname, PAGE_SIZE);
-			if (!dpath) {
-				goto out_kfree;
-			}
-			if (kern_path(dpath, 0, &path)) {
-				goto out_kfree;
-			}
-			if (!path.dentry->d_inode) {
-				goto out_path_put;
-			}
-			seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ",
-					inode_mark->wd, path.dentry->d_inode->i_ino, path.dentry->d_inode->i_sb->s_dev,
-					inotify_mark_user_mask(mark));
-			show_mark_fhandle(m, path.dentry->d_inode);
-			seq_putc(m, '\n');
-			path_put(&path);
-			kfree(pathname);
-			iput(inode);
-			return;
+		if (likely(susfs_is_current_proc_umounted())) {
+			struct mount *mnt = real_mount(file->f_path.mnt);
+			if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
+				struct path path;
+				char *pathname = kmalloc(PAGE_SIZE, GFP_KERNEL);
+				char *dpath;
+				if (!pathname) {
+					goto orig_flow;
+				}
+				dpath = d_path(&file->f_path, pathname, PAGE_SIZE);
+				if (!dpath) {
+					goto out_kfree;
+				}
+				if (kern_path(dpath, 0, &path)) {
+					goto out_kfree;
+				}
+				if (!d_backing_inode(path.dentry)) {
+					goto out_path_put;
+				}
+				seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ",
+						inode_mark->wd, d_backing_inode(path.dentry)->i_ino, d_backing_inode(path.dentry)->i_sb->s_dev,
+						inotify_mark_user_mask(mark));
+				show_mark_fhandle(m, d_backing_inode(path.dentry));
+				seq_putc(m, '\n');
+				path_put(&path);
+				kfree(pathname);
+				iput(inode);
+				return;
 out_path_put:
-			path_put(&path);
+				path_put(&path);
 out_kfree:
-			kfree(pathname);
+				kfree(pathname);
+			}
 		}
 orig_flow:
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-
 		seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ",
 			   inode_mark->wd, inode->i_ino, inode->i_sb->s_dev,
 			   inotify_mark_user_mask(mark));
@@ -891,17 +779,14 @@ orig_flow:
 If the kernel is **missing `inotify_mark_user_mask`**, replace every call to that function in the patch with whatever equivalent expression your kernel actually provides. Keep the format string and argument structure of both `seq_printf` calls consistent with each other, and leave all `path.dentry` references unchanged.
  
 ```c
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+#if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
 static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark, struct file *file)
 #else
 static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
-#endif
+#endif // #if defined(CONFIG_KSU_SUSFS_SUS_MOUNT) || defined(CONFIG_KSU_SUSFS_SUS_KSTAT)
 {
 	struct inotify_inode_mark *inode_mark;
 	struct inode *inode;
-#ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-	struct mount *mnt = NULL;
-#endif
 
 	if (!(mark->flags & FSNOTIFY_MARK_FLAG_ALIVE) ||
 	    !(mark->flags & FSNOTIFY_MARK_FLAG_INODE))
@@ -917,44 +802,60 @@ static void inotify_fdinfo(struct seq_file *m, struct fsnotify_mark *mark)
 		 * used only internally to the kernel.
 		 */
 		u32 mask = mark->mask & IN_ALL_EVENTS;
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+		if (susfs_is_current_app_uid()) {
+			bool is_fuse = false;
+			if (susfs_is_inode_sus_kstat(inode, &is_fuse)) {
+				unsigned long ino = inode->i_ino;
+				dev_t dev = inode->i_sb->s_dev;
+				susfs_sus_kstat_spoof_inotify_fdinfo(&ino, &dev);
+				seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:0 ",
+						inode_mark->wd, ino, dev,
+						mask, mark->ignored_mask);
+				show_mark_fhandle(m, inode);
+				seq_putc(m, '\n');
+				iput(inode);
+				return;
+			}
+		}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-		mnt = real_mount(file->f_path.mnt);
-		if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID &&
-			likely(susfs_is_current_proc_umounted()))
-		{
-			struct path path;
-			char *pathname = kmalloc(PAGE_SIZE, GFP_KERNEL);
-			char *dpath;
-			if (!pathname) {
-				goto orig_flow;
-			}
-			dpath = d_path(&file->f_path, pathname, PAGE_SIZE);
-			if (!dpath) {
-				goto out_kfree;
-			}
-			if (kern_path(dpath, 0, &path)) {
-				goto out_kfree;
-			}
-			if (!path.dentry->d_inode) {
-				goto out_path_put;
-			}
-			seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:%x ",
-					inode_mark->wd, path.dentry->d_inode->i_ino, path.dentry->d_inode->i_sb->s_dev,
-					mask, mark->ignored_mask);
-			show_mark_fhandle(m, path.dentry->d_inode);
-			seq_putc(m, '\n');
-			path_put(&path);
-			kfree(pathname);
-			iput(inode);
-			return;
+		if (likely(susfs_is_current_proc_umounted())) {
+			struct mount *mnt = real_mount(file->f_path.mnt);
+			if (mnt->mnt_id >= DEFAULT_KSU_MNT_ID) {
+				struct path path;
+				char *pathname = kmalloc(PAGE_SIZE, GFP_KERNEL);
+				char *dpath;
+				if (!pathname) {
+					goto orig_flow;
+				}
+				dpath = d_path(&file->f_path, pathname, PAGE_SIZE);
+				if (!dpath) {
+					goto out_kfree;
+				}
+				if (kern_path(dpath, 0, &path)) {
+					goto out_kfree;
+				}
+				if (!d_backing_inode(path.dentry)) {
+					goto out_path_put;
+				}
+				seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:%x ",
+							inode_mark->wd, d_backing_inode(path.dentry)->i_ino, d_backing_inode(path.dentry)->i_sb->s_dev,
+							mask, mark->ignored_mask);
+				show_mark_fhandle(m, d_backing_inode(path.dentry));
+				seq_putc(m, '\n');
+				path_put(&path);
+				kfree(pathname);
+				iput(inode);
+				return;
 out_path_put:
-			path_put(&path);
+				path_put(&path);
 out_kfree:
-			kfree(pathname);
+				kfree(pathname);
+			}
 		}
 orig_flow:
 #endif // #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
-
 		seq_printf(m, "inotify wd:%x ino:%lx sdev:%x mask:%x ignored_mask:%x ",
 			   inode_mark->wd, inode->i_ino, inode->i_sb->s_dev,
 			   mask, mark->ignored_mask);
@@ -984,19 +885,53 @@ int vfs_getattr_nosec(const struct path *path, struct kstat *stat,
 	stat->result_mask |= STATX_BASIC_STATS;
 	request_mask &= STATX_ALL;
 	query_flags &= KSTAT_QUERY_FLAGS;
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	if (susfs_is_current_app_uid()) {
+		bool is_fuse = false;
+		if (susfs_is_inode_sus_kstat(d_backing_inode(path->dentry), &is_fuse)) {
+			if (!is_fuse) {
+				// stat->mnt_id = real_mount(path->mnt)->mnt_id;
+				// only for 5.10 kernel
+				stat->result_mask |= STATX_SUS_KSTAT;
+			}
+			// stat->mnt_id = real_mount(path->mnt)->mnt_id;
+			// only for 5.10 kernel
+			stat->result_mask |= STATX_SUS_KSTAT_FUSE;
+		}
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+
 	if (inode->i_op->getattr)
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	{
 		int err = inode->i_op->getattr(path, stat, request_mask,
 					    query_flags);
-		if (!err)
-			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		if (!err) {
+			if (stat->result_mask & STATX_SUS_KSTAT) {
+				susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT);
+				return err;
+			}
+			if (stat->result_mask & STATX_SUS_KSTAT_FUSE) {
+				susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT_FUSE);
+			return err;
+			}
+		}
 		return err;
+	}
+	if (stat->result_mask & STATX_SUS_KSTAT) {
+		generic_fillattr(inode, stat);
+		susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT);
+		return 0;
+	}
+	if (stat->result_mask & STATX_SUS_KSTAT_FUSE) {
+		generic_fillattr(inode, stat);
+		susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT_FUSE);
+		return 0;
 	}
 #else
 		return inode->i_op->getattr(path, stat, request_mask,
 					    query_flags);
-#endif
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 
 	generic_fillattr(inode, stat);
 	return 0;
@@ -1011,17 +946,55 @@ int vfs_getattr_nosec(struct path *path, struct kstat *stat)
 {
 	struct inode *inode = d_backing_inode(path->dentry);
 
-	if (inode->i_op->getattr)
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
-	{
+	if (susfs_is_current_app_uid()) {
+		bool is_fuse = false;
+		if (susfs_is_inode_sus_kstat(d_backing_inode(path->dentry), &is_fuse)) {
+			if (!is_fuse) {
+				// stat->mnt_id = real_mount(path->mnt)->mnt_id;
+				// only for 5.10 kernel
+				stat->result_mask |= STATX_SUS_KSTAT;
+			}
+			// stat->mnt_id = real_mount(path->mnt)->mnt_id;
+			// only for 5.10 kernel
+			stat->result_mask |= STATX_SUS_KSTAT_FUSE;
+		}
+	}
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+	if (inode->i_op->getattr) {
+#else
+	if (inode->i_op->getattr)
+#endif
+
+#ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 		int err = inode->i_op->getattr(path->mnt, path->dentry, stat);
-		if (!err)
-			susfs_sus_kstat_spoof_generic_fillattr(inode, stat);
+		if (!err) {
+			if (stat->result_mask & STATX_SUS_KSTAT) {
+				susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT);
+				return err;
+			}
+			if (stat->result_mask & STATX_SUS_KSTAT_FUSE) {
+				susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT_FUSE);
+				return err;
+			}
+		}
 		return err;
+	}
+	if (stat->result_mask & STATX_SUS_KSTAT) {
+		generic_fillattr(inode, stat);
+		susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT);
+		return 0;
+	}
+	if (stat->result_mask & STATX_SUS_KSTAT_FUSE) {
+		generic_fillattr(inode, stat);
+		susfs_sus_kstat_spoof_generic_fillattr(inode, stat, STATX_SUS_KSTAT_FUSE);
+		return 0;
 	}
 #else
 		return inode->i_op->getattr(path->mnt, path->dentry, stat);
-#endif
+#endif // #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 
 	generic_fillattr(inode, stat);
 	return 0;
