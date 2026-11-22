@@ -94,6 +94,7 @@ We need additional helper modules to effectively conceal root traces.
 | Tricky Addon Update Target List | WebUI interface for managing certificates, app lists, security patch spoofing, etc. | https://github.com/KOWX712/Tricky-Addon-Update-Target-List |
 | Tricky Addon Enhanced | Enginex0's enhanced fork — stronger concealment and improved certificate fetching | https://github.com/Enginex0/tricky-addon-enhanced |
 | Specter | Getting strong integrity, TEESimulator management, detection solve | https://github.com/dpejoh/specter |
+| OhMyKeymint | complete implementation of the keystore | https://github.com/qwq233/OhMyKeymint |
 
 ### 2. Optional Modules
 

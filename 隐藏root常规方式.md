@@ -93,6 +93,7 @@ ShiroSU 发展路线分为：SSU NT（独立的 root 方案，区别于 Magisk�
 | Tricky Addon Update Target List | 提供 WebUI 设置界面，可管理证书、程序列表、安全补丁等 | https://github.com/KOWX712/Tricky-Addon-Update-Target-List |
 | Tricky Addon Enhanced | Enginex0 的增强 fork，强化隐藏性与证书获取能力 | https://github.com/Enginex0/tricky-addon-enhanced |
 | Specter | 实现了 Play Integrity 健壮，规避部分 root 检测，以及 TEE Simulator 管理 | https://github.com/dpejoh/specter |
+| OhMyKeymint | keystore 的完整实现方案 | https://github.com/qwq233/OhMyKeymint |
 ### 2. 可选模块
 
 #### Zygisk
