@@ -45,8 +45,8 @@ The following forks all support Non-GKI kernels:
 | rsuntk | https://github.com/rsuntk/KernelSU |
 | xxksu | https://github.com/backslashxx/KernelSU |
 | Next | https://github.com/KernelSU-Next/KernelSU-Next |
-| SukiSU-Ultra | https://github.com/SukiSU-Ultra/SukiSU-Ultra |
-| ReSukiSU | https://github.com/ReSukiSU/ReSukiSU |
+| SukiSU-Nova | https://github.com/SukiSU-Nova/SukiSU-Nova |
+| BakaSU | https://github.com/Baka-SU/BakaSU |
 
 ### SKRoot
 

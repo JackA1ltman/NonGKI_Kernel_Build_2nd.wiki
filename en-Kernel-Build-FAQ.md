@@ -72,7 +72,7 @@ LD=ld.lld
 
 **Fix**:
 - **Official KernelSU**: Try rolling back to an older release such as `v0.9.5`
-- **Fork**: Switch to the correct branch. For example, with SukiSU-Ultra, Non-GKI kernels require the `builtin` branch, not `main`
+- **Fork**: Switch to the correct branch. For example, with SukiSU-Nova, Non-GKI kernels require the `builtin` branch, not `main`
 
 ---
 

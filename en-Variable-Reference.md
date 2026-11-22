@@ -40,7 +40,7 @@
 | `KERNELSU_SOURCE` | KernelSU fork source URL (typically a `.sh` script; use `.git` for special cases) |
 | `KERNELSU_BRANCH` | KernelSU fork branch |
 | `KERNELSU_AUTO_GET` | `true` to skip manual SOURCE/BRANCH setup |
-| `KERNELSU_AUTO_FORK` | Choose from: `xxksu` (no SUSFS support) / `rsuntk` / `sukisu` / `resukisu` / `next` |
+| `KERNELSU_AUTO_FORK` | Choose from: `xxksu` (no SUSFS support) / `rsuntk` / `sukisu` / `bakasu` / `next` |
 | `KERNELSU_METHOD` | Integration method: `shell` (default) / `manual` / `only` |
 | `SUSFS_ENABLE` | `true` to enable SUSFS |
 | `SUSFS_FIXED` | `true` to apply a secondary patch (used with the SUSFS patch variables below) |
@@ -61,7 +61,7 @@
 | Variable | Description |
 |----------|-------------|
 | `KPM_ENABLE` | `true` to add `CONFIG_KALLSYMS=y` and `CONFIG_KALLSYMS_ALL=y` to defconfig |
-| `KPM_INLINE` | `true` to auto-inject KPM support (SukiSU-Ultra / ReSukiSU only) |
+| `KPM_INLINE` | `true` to auto-inject KPM support (SukiSU-Nova only) |
 | `KPM_KPATCH_NEXT` | `true` to use KernelSU Next's modular KPM solution (KPatch-Next) |
 | `KPM_PATCH_SOURCE` | URL to the patch binary; leave as default in most cases |
 

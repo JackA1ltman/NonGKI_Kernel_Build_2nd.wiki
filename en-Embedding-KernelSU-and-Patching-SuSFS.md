@@ -4,7 +4,7 @@ Before pushing a kernel to the automated Actions pipeline, it is usually a good 
 
 **SUSFS** is a kernel module developed by simonpunk (GitLab). It provides several concealment features including mount information hiding, AVC audit log suppression, and kernel version spoofing. Because it is applied as a kernel patch rather than a loadable module, it must be integrated manually using patch scripts.
 
-This guide uses **ReSukiSU** and the **Xiaomi Mi MIX 2S kernel (evox_mix2s_a15)** as the working example.
+This guide uses **BakaSU** and the **Xiaomi Mi MIX 2S kernel (evox_mix2s_a15)** as the working example.
 
 ---
 
@@ -27,7 +27,7 @@ bash clean_hook.sh
 
 ### Step 2: Embed KernelSU
 
-Go to the [ReSukiSU repository](https://github.com/ReSukiSU/ReSukiSU), navigate to the `kernel/` folder, open `setup.sh`, click the **Raw** button in the top-right corner, and copy the URL.
+Go to the [BkaSU repository](https://github.com/https://github.com/Baka-SU/BakaSU), navigate to the `kernel/` folder, open `setup.sh`, click the **Raw** button in the top-right corner, and copy the URL.
 
 ```bash
 cd Kernel/evox_mix2s_a15/
@@ -49,13 +49,13 @@ CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-If you are using ReSukiSU, you usually also need to add it：
+If you are using BakaSU, you usually also need to add it：
 ```
 CONFIG_KALLSYMS=y
 CONFIG_KALLSYMS_ALL=y
 ```
 
-> ReSukiSU supports automatic hook patching — feel free to explore that option. It is not covered here.
+> BakaSU supports automatic hook patching — feel free to explore that option. It is not covered here.
 
 ### Step 4: Apply the Manual Hook Patch
 

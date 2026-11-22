@@ -4,7 +4,7 @@
 
 **SUSFS** 是由 simonpunk (GitLab) 开发的内核模块，提供挂载信息隐藏、AVC 审计信息隐藏、内核版本信息伪装等多项隐藏功能。由于其以内核补丁的形式存在，因此需要手动执行补丁脚本进行修补。
 
-本教程以 **ReSukiSU** 和 **小米 MIX 2S 内核（evox_mix2s_a15）** 为例进行演示。
+本教程以 **BakaSU** 和 **小米 MIX 2S 内核（evox_mix2s_a15）** 为例进行演示。
 
 ---
 
@@ -27,7 +27,7 @@ bash clean_hook.sh
 
 ### 步骤 2：嵌入 KernelSU
 
-访问 [ReSukiSU 仓库](https://github.com/ReSukiSU/ReSukiSU)，进入 `kernel/` 文件夹，找到 `setup.sh`，点击右上角 **Raw** 按钮并复制链接。
+访问 [BakaSU 仓库](https://github.com/Baka-SU/BakaSU)，进入 `kernel/` 文件夹，找到 `setup.sh`，点击右上角 **Raw** 按钮并复制链接。
 
 ```bash
 cd Kernel/evox_mix2s_a15/
@@ -49,13 +49,13 @@ CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 ```
 
-如果你使用ReSukiSU，通常还需要添加：
+如果你使用BakaSU，通常还需要添加：
 ```
 CONFIG_KALLSYMS=y
 CONFIG_KALLSYMS_ALL=y
 ```
 
-> ReSukiSU 支持自动修补，可自行研究，此处不再赘述。
+> BakaSU 支持自动修补，可自行研究，此处不再赘述。
 
 ### 步骤 4：执行手动 Hook 修补
 
