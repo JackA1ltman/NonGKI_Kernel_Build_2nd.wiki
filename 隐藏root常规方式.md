@@ -106,6 +106,7 @@ ShiroSU 发展路线分为：SSU NT（独立的 root 方案，区别于 Magisk�
 | NyaZygisk | HSSkyBoy 的二改版本，着重增强隐藏性 | https://github.com/HSSkyBoy/NyaZygisk |
 | ReZygisk | PerformanC 的开源实现，基于 C 语言重构，性能更强，保留 zygote32 支持。注意：最新版本移除了对 Magisk Alpha 的支持 | https://github.com/PerformanC/ReZygisk |
 | Brezygisk | rrr333nnn333 的二改版本 | https://github.com/rrr333nnn333/BreZygisk |
+| OnyxZygisk | 基于 ptrace 的 Zygisk 实现 | https://github.com/OnyxZygisk/OnyxZygisk |
 
 #### LSPosed
 
