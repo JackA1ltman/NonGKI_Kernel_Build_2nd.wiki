@@ -109,7 +109,6 @@
 | `REKERNEL_ENABLE` | `true` to embed [Re:Kernel](https://github.com/Sakion-Team/Re-Kernel); recommended for non-Google-ecosystem users running freezer apps |
 | `DROIDSPACES_ENABLE` | `true` to supported [Droidspaces](https://github.com/ravindu644/Droidspaces-OSS) |
 | `HOOK_METHOD` | Leave as default |
-| `KERNEL_PATCH` | For kernel version ≤ 4.9 only — applies a backport patch when enabled |
 | `NOMOUNT_ENABLE` | `true` to put the kernel into nomount |
 | `FGETPRIORITY_ENABLE` | `true` to put the kernel into  getpriority hiding |
 | `VPNHIDE_ENABLE` | `true` to put the kernel into VPNHide Next |
